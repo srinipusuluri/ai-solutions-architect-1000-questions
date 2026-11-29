@@ -2157,145 +2157,718 @@ Every question has a simple-English **Answer** right below it. Click a topic to 
 
 **Q191.** What are the practical differences between the major frontier model families for enterprise work?
 
+<!-- answer -->
+> **Answer:** The big families (Anthropic Claude, OpenAI GPT, Google Gemini, Meta Llama, Mistral, and others) differ in:
+>
+> - **Quality by task:** some are stronger at coding, others at multimodal or long documents.
+> - **Context window and output limits.**
+> - **Features:** tool use, structured outputs, caching, citations, batch APIs.
+> - **Where you can run them:** their own API, cloud platforms (Bedrock, Vertex, Azure), or self-hosted (open-weight models).
+> - **Price, speed, and rate limits.**
+> - **Enterprise terms:** data retention, certifications, regions.
+>
+> Always test on your own tasks; rankings change often.
+
 **Q192.** Explain the difference between a base model, an instruct model, and a reasoning model.
+
+<!-- answer -->
+> **Answer:**
+>
+> - **Base model:** trained only to predict the next word on lots of text. It continues text but does not follow instructions well.
+> - **Instruct (chat) model:** a base model further trained to follow instructions and chat safely. Most apps use this.
+> - **Reasoning model:** an instruct model trained to "think" step by step before answering. Better at hard math, logic, and planning, but slower and uses more tokens.
 
 **Q193.** What is the difference between open-weight and open-source models?
 
+<!-- answer -->
+> **Answer:**
+>
+> - **Open-weight:** the trained model files (weights) are published, so you can download and run them. But the training data and code may be private, and the license may have limits.
+> - **Open-source:** everything needed to rebuild and change it — weights, code, and often data — under an open license that allows free use and changes.
+>
+> Many "open" models are open-weight, not fully open-source. Read the license.
+
 **Q194.** Explain how tokenization differences between providers affect cost comparisons.
+
+<!-- answer -->
+> **Answer:** Each provider splits text into tokens differently. The same text might be 1,000 tokens for one model and 1,300 for another. So a lower **price per token** does not always mean a lower **price per task**.
+>
+> Compare fairly: run the same real requests through each model and compare **total cost per request** (input + output tokens × price), not the price list alone.
 
 **Q195.** What is the difference between structured outputs and function calling in the OpenAI API?
 
+<!-- answer -->
+> **Answer:**
+>
+> - **Function calling (tools):** the model chooses to call a function and returns arguments for it; your code runs the function. Used for actions and fetching data.
+> - **Structured outputs:** the model's answer itself is forced to match a JSON schema. Used when you just want data back in a fixed format.
+>
+> Function calling can also use strict schemas, but its purpose is calling tools; structured outputs is about the shape of the final answer.
+
 **Q196.** How do embeddings models differ from chat models architecturally?
+
+<!-- answer -->
+> **Answer:**
+>
+> - **Embedding models** read text and output **one list of numbers** (a vector) that represents meaning. They do not write text. Used for search and similarity.
+> - **Chat models** read text and **generate new text**, token by token.
+>
+> Embedding models are smaller, faster, cheaper, and run once per document or query.
 
 **Q197.** What is a mixture-of-experts model and why does it matter for cost?
 
+<!-- answer -->
+> **Answer:** A **mixture-of-experts (MoE)** model has many "expert" sub-networks, but only a few are used for each token. So it has the knowledge of a large model but only pays the compute cost of a smaller one per token.
+>
+> For cost: cheaper and faster per token than a dense model of the same size. But it still needs lots of memory to hold all experts, which matters if you self-host.
+
 **Q198.** Explain context window vs. effective context — why do they differ?
+
+<!-- answer -->
+> **Answer:**
+>
+> - **Context window:** the maximum tokens the model can accept.
+> - **Effective context:** how much of that it can actually use well.
+>
+> They differ because models can miss details in very long inputs ("lost in the middle"), and quality can drop as context grows. Test with your own long documents to see how much context works reliably.
 
 **Q199.** What is model distillation and when is it the right enterprise answer?
 
+<!-- answer -->
+> **Answer:** **Distillation:** train a small "student" model to copy a large "teacher" model's outputs.
+>
+> It's the right answer when you have a **high-volume, narrow, stable task** (like classifying tickets) where the big model works well but costs too much or is too slow. The small model becomes cheap and fast for that one task. It is not good for broad, changing tasks.
+
 **Q200.** Define quantization and its trade-offs for self-hosted models.
+
+<!-- answer -->
+> **Answer:** **Quantization** stores model numbers with fewer bits (for example 16-bit → 8-bit or 4-bit).
+>
+> - **Pros:** much less GPU memory, faster, cheaper hardware.
+> - **Cons:** some quality loss, especially at very low bits; must be tested.
+>
+> Common choice: 8-bit for little loss; 4-bit when memory is very tight.
 
 **Q201.** What is the difference between LoRA fine-tuning and full fine-tuning?
 
+<!-- answer -->
+> **Answer:**
+>
+> - **Full fine-tuning:** updates all of the model's weights. Most flexible but needs lots of GPU memory, time, and a full copy of the model for each version.
+> - **LoRA:** adds small extra "adapter" layers and trains only those. Much cheaper and faster, tiny files, and you can swap adapters for different tasks on one base model.
+>
+> LoRA is the usual choice for enterprises.
+
 **Q202.** Explain what a model card is and what an architect should extract from one.
+
+<!-- answer -->
+> **Answer:** A model card is a document describing a model. Extract:
+>
+> - What it is good and bad at; intended uses.
+> - Context window, languages, and modalities.
+> - Evaluation results and known limitations.
+> - Safety testing and risks.
+> - Training data overview and cutoff date.
+> - License and usage restrictions.
 
 **Q203.** What are the main serving frameworks for open-weight models?
 
+<!-- answer -->
+> **Answer:** Popular serving frameworks:
+>
+> - **vLLM:** fast, widely used, efficient memory (PagedAttention).
+> - **Hugging Face TGI (Text Generation Inference).**
+> - **NVIDIA TensorRT-LLM / Triton:** very fast on NVIDIA GPUs.
+> - **SGLang:** fast serving with structured generation features.
+> - **Ollama / llama.cpp:** simple local and CPU/edge use.
+
 **Q204.** What is speculative decoding and what problem does it solve?
+
+<!-- answer -->
+> **Answer:** **Speculative decoding:** a small, fast "draft" model guesses several next tokens; the big model checks them all at once and keeps the correct ones.
+>
+> It solves **slow generation**: the big model produces text faster with the same quality, because it verifies many tokens in one step instead of generating one by one.
 
 **Q205.** Explain the difference between latency, time-to-first-token, and tokens-per-second.
 
+<!-- answer -->
+> **Answer:**
+>
+> - **Time to first token (TTFT):** how long until the first word appears.
+> - **Tokens per second:** how fast the text streams after that.
+> - **Latency (total):** time until the whole answer is finished.
+>
+> For chat, TTFT matters most for how fast it "feels." For long outputs, tokens per second matters too.
+
 **Q206.** What is a router model and where does it sit in an architecture?
+
+<!-- answer -->
+> **Answer:** A **router model** is a small, fast model (or classifier) that looks at each request and decides which model or path should handle it (cheap vs. powerful, or which specialist).
+>
+> It sits **in the gateway or orchestration layer**, before the main model call.
 
 **Q207.** Define benchmark contamination and why it affects your model selection.
 
+<!-- answer -->
+> **Answer:** **Benchmark contamination** means test questions from a public benchmark ended up in the model's training data. The model may have "memorized" answers, so its score looks better than its real ability.
+>
+> That's why you should not choose models only by public benchmarks — test on your own private tasks.
+
 **Q208.** What is the difference between a provider SLA and a model quality guarantee?
+
+<!-- answer -->
+> **Answer:**
+>
+> - **Provider SLA:** a promise about **availability** (uptime, maybe latency), with credits if they miss it.
+> - **Model quality guarantee:** a promise about how **good** the answers are — providers almost never give this.
+>
+> So you must measure and monitor quality yourself.
 
 **Q209.** Explain multimodal capability differences and when they matter architecturally.
 
+<!-- answer -->
+> **Answer:** Models differ in what inputs they accept (images, PDFs, audio, video) and how well they understand them (charts, handwriting, tables).
+>
+> It matters architecturally when your use case depends on it: you may need file upload and storage, conversion steps (PDF to images), more tokens and cost, and different models for different file types.
+
 **Q210.** What is an embedding dimension and how does it affect vector DB cost?
+
+<!-- answer -->
+> **Answer:** The **embedding dimension** is the number of values in each vector (for example 384, 1024, 3072).
+>
+> Storage ≈ number of vectors × dimension × 4 bytes. Bigger dimensions mean more memory, bigger and more expensive vector DB nodes, and slower search. Choose the smallest dimension that keeps search quality high, or use quantization.
 
 **Q211.** What is the role of a reranker model?
 
+<!-- answer -->
+> **Answer:** A **reranker** takes the top search results (for example 50) and re-scores each one by reading it together with the question. It is more accurate than the first search, so the best results move to the top.
+>
+> It sits between retrieval and the LLM to make sure the LLM gets the most relevant chunks.
+
 **Q212.** Explain the difference between a small language model and a frontier model in deployment terms.
+
+<!-- answer -->
+> **Answer:**
+>
+> - **Small language model (SLM):** fits on one GPU, a CPU, or even a phone. Cheap, fast, can run on-prem or offline. Good for narrow tasks.
+> - **Frontier model:** very large, usually accessed via API or many GPUs. Best quality on hard tasks, higher cost and latency.
+>
+> Use SLMs for simple, high-volume, private, or edge work; frontier models for complex reasoning.
 
 **Q213.** What does "model provider abstraction layer" mean and what does it typically get wrong?
 
+<!-- answer -->
+> **Answer:** It is a layer that lets apps call many model providers through one interface.
+>
+> What it often gets wrong:
+>
+> - Hides useful provider-specific features (caching, thinking, citations).
+> - Assumes prompts work the same on every model.
+> - Treats tokens and limits as the same everywhere.
+> - Weak error handling for different error types.
+>
+> Fix: common basics plus "escape hatches" for special features, and test per model.
+
 **Q214.** What is a model gateway and how does it differ from an API gateway?
 
+<!-- answer -->
+> **Answer:**
+>
+> - **API gateway:** general front door for APIs — auth, routing, rate limits by requests.
+> - **Model gateway (AI gateway):** built for AI traffic — routes to model providers, counts **tokens** and costs, handles streaming, prompt logging, PII redaction, model fallback, and caching.
+>
+> They often work together: API gateway in front, model gateway behind.
+
 **Q215.** Explain provisioned throughput vs. on-demand inference.
+
+<!-- answer -->
+> **Answer:**
+>
+> - **On-demand:** pay per token; easy to start; but shared capacity can mean rate limits and variable latency.
+> - **Provisioned throughput:** reserve dedicated capacity for a fixed price (often monthly). Predictable performance; cheaper at steady high volume; wasted if unused.
+>
+> Use provisioned for steady baseline traffic and on-demand for spikes.
 
 ### 3.2 Intermediate & Scenario (Q216–Q260)
 
 **Q216.** Design a model selection framework you'd hand to 20 application teams.
 
+<!-- answer -->
+> **Answer:** Give teams a simple step-by-step framework:
+>
+> 1. **Must-haves:** data rules, region, compliance → filter allowed models.
+> 2. **Task type:** simple / normal / complex → starting tier.
+> 3. **Test:** run the team's eval set on 2–3 approved models.
+> 4. **Score:** quality, latency, cost per task.
+> 5. **Pick** the cheapest model that meets the quality bar.
+> 6. **Re-check** every 6 months or when new models arrive.
+>
+> Provide the eval tooling and an approved model list.
+
 **Q217.** How do you compare two models fairly when they have different tokenizers and pricing units?
+
+<!-- answer -->
+> **Answer:**
+>
+> - Use the **same real requests** for both.
+> - Measure **actual tokens used** (from each API's usage data) and multiply by each price — this gives **cost per request**.
+> - Measure **quality** on the same eval set.
+> - Compare **cost per successful task**, not price per token.
+> - Include latency and any extra costs (caching, batch discounts).
 
 **Q218.** Design a multi-model routing strategy based on task complexity.
 
+<!-- answer -->
+> **Answer:**
+>
+> - A fast classifier rates each request's difficulty (simple, medium, complex).
+> - Simple → small cheap model; medium → mid model; complex → top model.
+> - If a cheap model's answer fails checks (format, confidence), escalate to a stronger model.
+> - Track quality and cost per route and adjust thresholds.
+
 **Q219.** When is self-hosting an open-weight model genuinely cheaper than an API? Show the math.
+
+<!-- answer -->
+> **Answer:**
+>
+> - **API cost/month** = tokens per month × price per token.
+> - **Self-host cost/month** = GPU servers running 24/7 + engineers + monitoring + power/hosting.
+>
+> Example: GPUs + people = $50,000/month. API price = $2 per million tokens. Break-even = 50,000 ÷ 2 = **25 billion tokens/month**. Below that, the API is cheaper. Self-hosting only wins with high, steady volume, good GPU usage, and acceptable model quality.
 
 **Q220.** How do you architect an abstraction layer that doesn't reduce every model to the lowest common denominator?
 
+<!-- answer -->
+> **Answer:**
+>
+> - Define a common core (messages, tools, streaming, usage).
+> - Allow **provider-specific options** to pass through (for example caching hints, thinking settings, citations).
+> - Expose a **capabilities list** per model so apps know what is supported.
+> - Allow model-specific prompt templates.
+> - Test every feature per provider.
+
 **Q221.** A team wants to use five different models across five features. Argue for or against consolidation.
+
+<!-- answer -->
+> **Answer:** **For consolidation:** fewer prompts and integrations to maintain, simpler evals, better volume discounts, easier security reviews.
+>
+> **Against:** each feature may really need a different strength (cheap and fast vs. powerful).
+>
+> Recommendation: consolidate to 2–3 models (for example one cheap, one strong) unless tests show a clear benefit from more.
 
 **Q222.** Design a migration plan from one model provider to another for 30 production prompts.
 
+<!-- answer -->
+> **Answer:**
+>
+> 1. Inventory all 30 prompts with owners and eval sets.
+> 2. Build or update eval sets for each.
+> 3. Run them on the new provider; adapt prompts as needed.
+> 4. Shadow-test with production traffic.
+> 5. Canary release prompt by prompt (low risk first).
+> 6. Keep the old provider available for rollback until stable.
+
 **Q223.** How do you handle the fact that prompts are not portable across model families?
+
+<!-- answer -->
+> **Answer:**
+>
+> - Keep a model-specific version of each important prompt.
+> - Store the **intent** (task, rules, examples) separately from the model-specific wording.
+> - Test every prompt on every model you plan to use.
+> - Use structured outputs and tools to reduce format differences.
 
 **Q224.** Design an evaluation harness that scores candidate models on your actual workload, not benchmarks.
 
+<!-- answer -->
+> **Answer:**
+>
+> - Collect real tasks from your app (anonymized), with correct answers or scoring rubrics.
+> - Use the same prompts, tools, and context as production.
+> - Score with automatic checks and validated LLM judges.
+> - Measure quality, cost, and latency.
+> - Run every candidate model through the same harness and compare.
+
 **Q225.** What is your approach to shadow-testing a new model against production traffic?
+
+<!-- answer -->
+> **Answer:**
+>
+> - Copy a sample of real requests to the new model in the background.
+> - Users only see the current model's answers.
+> - Compare outputs with judges and metrics.
+> - No side effects (no tool writes) from the shadow model.
+> - Review differences, then decide on a canary release.
 
 **Q226.** How do you decide when a smaller model plus retrieval beats a larger model alone?
 
+<!-- answer -->
+> **Answer:**
+>
+> - Test both on your eval set: small model + RAG vs. large model alone (and large model + RAG).
+> - A small model + RAG often wins on **factual company questions**, where the facts come from documents, not the model's memory.
+> - A large model wins when the task needs deep **reasoning**.
+> - Compare cost and latency too.
+
 **Q227.** Design a cost/quality/latency scoring model for choosing among six candidate models.
+
+<!-- answer -->
+> **Answer:**
+>
+> - Give each model a score per dimension: quality (eval score), cost (per task), latency (p95).
+> - Normalize each to 0–1.
+> - Weighted total, for example quality 50%, cost 30%, latency 20% (weights chosen by the business).
+> - First remove models that fail hard requirements (compliance, minimum quality).
+> - Pick the top score.
 
 **Q228.** How would you handle a provider price change that breaks your unit economics?
 
+<!-- answer -->
+> **Answer:**
+>
+> - Measure the new cost per task.
+> - Short term: caching, shorter prompts, smaller models for easy requests.
+> - Evaluate other providers or models (thanks to the gateway, switching is easier).
+> - Negotiate with the provider (commitments for discounts).
+> - Adjust pricing for your own product if needed.
+
 **Q229.** Design an architecture that uses a cheap model to triage and an expensive model to resolve.
+
+<!-- answer -->
+> **Answer:**
+>
+> - Every request goes first to a **cheap model** that classifies or tries to answer.
+> - If it is simple and confident → done.
+> - If it is complex or low confidence → send to the **expensive model**.
+> - Track how many escalate and the quality of both paths.
 
 **Q230.** What is your approach to multi-provider redundancy without doubling maintenance cost?
 
+<!-- answer -->
+> **Answer:**
+>
+> - Use one gateway with adapters for both providers.
+> - Keep prompts portable, and test on the backup provider in CI automatically.
+> - Send a small share of real traffic to the backup to keep it "warm" and tested.
+> - Share eval sets and monitoring.
+
 **Q231.** How do you evaluate whether reasoning models are worth their latency for a given use case?
+
+<!-- answer -->
+> **Answer:**
+>
+> - Test on your use case: accuracy with and without reasoning.
+> - Measure latency and cost difference.
+> - Ask: is the accuracy gain worth the wait and cost for this use case?
+> - Often: use reasoning for hard, high-value tasks; skip it for simple, interactive ones.
 
 **Q232.** Design a strategy for using open-weight models for PII-sensitive steps and hosted APIs elsewhere.
 
+<!-- answer -->
+> **Answer:**
+>
+> - Steps that see PII (extract, redact, classify) run on a **self-hosted open-weight model** inside your network.
+> - Data with PII removed goes to hosted APIs for harder reasoning.
+> - The gateway enforces the routing based on data labels.
+> - Log what went where.
+
 **Q233.** How do you convince a team that their fine-tuning project should be a RAG project?
+
+<!-- answer -->
+> **Answer:**
+>
+> - Ask what they want to fix. If it's **facts or knowledge**, fine-tuning is a poor fit (facts change, hard to update, no citations).
+> - Show a quick RAG prototype on their data with an eval comparison.
+> - Explain RAG costs, update speed, and traceability benefits.
+> - Keep fine-tuning as an option for style or format later.
 
 **Q234.** Design the GPU capacity plan for a self-hosted model serving 500 concurrent users.
 
+<!-- answer -->
+> **Answer:**
+>
+> - Estimate tokens per user per second and average context length.
+> - Check how many concurrent requests one GPU (or GPU group) can serve for your model size (load test with vLLM or similar).
+> - Number of GPUs = 500 ÷ users per GPU group, plus 20–30% headroom and extra for failover.
+> - Consider quantization to fit more users per GPU.
+
 **Q235.** `[AWS]` Design a Bedrock-based multi-model architecture with cross-region failover.
+
+<!-- answer -->
+> **Answer:**
+>
+> - Use Bedrock in two or more regions, with **cross-region inference profiles** where allowed.
+> - A gateway (or Lambda) routes to different models by task.
+> - On errors or throttling, fail over to another region or model.
+> - Use VPC endpoints, IAM roles, and CloudWatch monitoring.
+> - Respect data residency rules when choosing regions.
 
 **Q236.** `[GOOG]` Design a Vertex AI architecture that mixes first-party and third-party models.
 
+<!-- answer -->
+> **Answer:**
+>
+> - Use Vertex AI's **Model Garden**: Google's Gemini models plus third-party models (like Claude) through one platform.
+> - One gateway layer routes by task.
+> - Same IAM, VPC Service Controls, and logging for all.
+> - Evaluate each model with the same tools.
+
 **Q237.** `[MSFT]` Design an Azure OpenAI deployment across three regions with quota management.
+
+<!-- answer -->
+> **Answer:**
+>
+> - Deploy Azure OpenAI resources in three regions.
+> - Use Azure API Management (or a gateway) to load-balance and fail over.
+> - Track quotas (tokens per minute) per deployment; use PTUs for steady load, pay-as-you-go for spikes.
+> - Per-team quotas at the gateway.
+> - Private endpoints and monitoring.
 
 **Q238.** `[OAI]` A customer wants to migrate 200 prompts from another provider. Design the process and the eval gates.
 
+<!-- answer -->
+> **Answer:**
+>
+> 1. Inventory the 200 prompts and group by type.
+> 2. Build eval sets for each (or each group).
+> 3. Translate prompts to the new model's style.
+> 4. Run evals; fix failures.
+> 5. Eval gate: each prompt must reach the old quality (or better).
+> 6. Shadow and canary releases; rollback plan.
+
 **Q239.** How do you handle a model upgrade that improves benchmarks but regresses your specific use case?
+
+<!-- answer -->
+> **Answer:**
+>
+> - Do not upgrade that use case yet; keep the old model pinned for it.
+> - Study the failures and adjust the prompt for the new model.
+> - Re-test; upgrade only when your eval passes.
+> - Report the regression to the provider.
 
 **Q240.** Design an architecture that lets you swap the model behind a feature with zero application changes.
 
+<!-- answer -->
+> **Answer:**
+>
+> - All apps call a **gateway** using a **logical model name** (for example "summarizer-default").
+> - The gateway maps the name to the real model in config.
+> - Prompts are stored per model in a registry.
+> - Changing the model = changing config, after tests pass.
+
 **Q241.** A team reports that a newer, better model produces worse results. Diagnose.
+
+<!-- answer -->
+> **Answer:**
+>
+> - Check if the prompt was written for the old model (too forceful or detailed instructions).
+> - Check changed parameters, defaults, or removed features.
+> - Check if output formats changed and broke parsing.
+> - Check test data and examples.
+> - Adjust the prompt for the new model and re-test.
 
 **Q242.** Design the deprecation runbook for a model your platform will retire in 90 days.
 
+<!-- answer -->
+> **Answer:**
+>
+> 1. Find all users of the model (gateway logs).
+> 2. Announce the retirement date and the replacement.
+> 3. Provide eval tools and migration guides.
+> 4. Track progress per team.
+> 5. Reminders at 60, 30, 7 days.
+> 6. Block the old model on the date (with exceptions only by approval).
+
 **Q243.** How would you architect for a future where models get 10x cheaper every 18 months?
+
+<!-- answer -->
+> **Answer:**
+>
+> - Do not lock in long expensive contracts.
+> - Build a model-agnostic gateway so switching is easy.
+> - Design features that become affordable later (for example more AI calls per task).
+> - Re-check build vs. buy decisions often.
+> - Invest in your data and evaluations, which stay valuable.
 
 **Q244.** Design a hybrid architecture: frontier model for reasoning, fine-tuned small model for extraction.
 
+<!-- answer -->
+> **Answer:**
+>
+> - The **frontier model** plans and reasons (for example decides what to do with a document).
+> - A **fine-tuned small model** does high-volume extraction quickly and cheaply.
+> - An orchestrator connects them.
+> - Validate the small model's output; escalate failures to the frontier model.
+
 **Q245.** What is your framework for deciding fine-tune vs. RAG vs. prompt vs. tool?
+
+<!-- answer -->
+> **Answer:**
+>
+> - Needs **live data or actions** → **tool**.
+> - Needs **your documents or fresh facts** → **RAG**.
+> - Needs **behavior change** (format, style) that prompts can't fix → **fine-tune**.
+> - Otherwise → **prompt** first.
+>
+> Always start with the cheapest option and add others only if tests show a need.
 
 **Q246.** How do you benchmark models on latency in a way that reflects real user experience?
 
+<!-- answer -->
+> **Answer:**
+>
+> - Use real prompts with real sizes.
+> - Measure time to first token and total time, from the user's region.
+> - Test under realistic load (concurrent users).
+> - Report p50, p95, p99, not just averages.
+> - Include streaming behavior.
+
 **Q247.** Design a strategy for handling different providers' rate limits inside one gateway.
+
+<!-- answer -->
+> **Answer:**
+>
+> - Keep a rate limiter per provider (requests and tokens per minute).
+> - Queue requests when near limits.
+> - Route overflow to other providers or regions.
+> - Show clear errors to apps when everything is full.
+> - Monitor usage per provider.
 
 **Q248.** How do you handle the fact that different models have different safety refusal boundaries?
 
+<!-- answer -->
+> **Answer:**
+>
+> - Test your use cases on each model, including borderline cases.
+> - Write clear, legitimate context in system prompts.
+> - Handle refusals gracefully (polite message, log it).
+> - Route to another model only if allowed and safe.
+> - Keep your own safety rules consistent across models.
+
 **Q249.** Design an approach to detect silent model behavior changes in production.
+
+<!-- answer -->
+> **Answer:**
+>
+> - Pin model versions where possible.
+> - Run a fixed set of test prompts daily and compare results.
+> - Monitor output length, refusal rate, format errors, and judge scores.
+> - Alert when anything changes beyond normal.
 
 **Q250.** A customer insists on the "best model" for everything. Reframe the conversation architecturally.
 
+<!-- answer -->
+> **Answer:**
+>
+> - Explain: "best" depends on the task. The most powerful model is slower and costlier, and often not better for simple tasks.
+> - Show test results: a cheaper model matches quality on simple tasks.
+> - Propose a mix: top model for hard tasks, cheaper models for easy ones, with clear quality checks.
+
 **Q251.** Design a multi-model system where outputs from two models are compared for high-stakes decisions.
+
+<!-- answer -->
+> **Answer:**
+>
+> - Send the same input to two different models.
+> - If they agree → accept.
+> - If they disagree → send to a human or a third check.
+> - Use structured outputs to compare easily.
+> - Costs double, so use only for high-stakes decisions.
 
 **Q252.** How do you architect for models with vastly different context windows behind one interface?
 
+<!-- answer -->
+> **Answer:**
+>
+> - The gateway knows each model's context limit.
+> - Count tokens before sending; if too large, route to a bigger-context model, or compress (summarize, fewer chunks).
+> - Apps request "fit to model" behavior and get a warning when compression happened.
+
 **Q253.** Design a caching strategy that works across multiple model providers.
+
+<!-- answer -->
+> **Answer:**
+>
+> - **Response cache** (your own): store answers by normalized request — works for any provider.
+> - **Provider prompt caches:** use each provider's caching features; keep prompts stable.
+> - Cache keys include the model name and version (answers differ between models).
+> - Invalidate on document changes.
 
 **Q254.** How do you handle model-specific features (caching, thinking, citations) inside a provider-agnostic layer?
 
+<!-- answer -->
+> **Answer:**
+>
+> - Expose features through optional fields (for example `cache: true`, `thinking: "high"`, `citations: true`).
+> - Each provider adapter maps them to the real feature, or ignores them when not supported (and reports that).
+> - A capabilities list per model tells apps what works where.
+
 **Q255.** Design an internal "model catalog" service: what metadata does each entry carry?
+
+<!-- answer -->
+> **Answer:** Each entry includes:
+>
+> - Name, provider, version, release date.
+> - Context window and output limit.
+> - Price per token (input, output, cached).
+> - Capabilities (tools, vision, structured output, caching).
+> - Regions and data terms.
+> - Approved uses and data classifications.
+> - Eval scores and known issues.
+> - Status (active, deprecated, retired) and owner.
 
 **Q256.** What is your approach to a customer who wants only open-weight models for sovereignty reasons?
 
+<!-- answer -->
+> **Answer:**
+>
+> - Use open-weight models self-hosted in their own data centers or sovereign cloud.
+> - Pick models with licenses that allow their use.
+> - Build the full stack locally: serving (vLLM), RAG, monitoring.
+> - Explain trade-offs: maybe lower quality and more operations work.
+> - Test which open model meets their quality needs.
+
 **Q257.** Design an evaluation that determines whether a reasoning model justifies 5x the cost.
+
+<!-- answer -->
+> **Answer:**
+>
+> - Run both models on your real tasks.
+> - Measure accuracy difference and the cost of errors.
+> - Formula: is (accuracy gain × value per correct answer) > extra cost?
+> - Also consider latency effect on users.
+> - Maybe use the reasoning model only for hard cases.
 
 **Q258.** How would you architect for on-device or edge inference alongside cloud inference?
 
+<!-- answer -->
+> **Answer:**
+>
+> - Small models run on device (phone, laptop, edge box) for fast, private, offline tasks.
+> - Cloud models handle complex tasks.
+> - A router on the device decides local vs. cloud.
+> - Sync models and updates to devices.
+> - Handle offline mode gracefully.
+
 **Q259.** Design a plan to reduce your model portfolio from 11 models to 3 without breaking teams.
 
+<!-- answer -->
+> **Answer:**
+>
+> 1. Inventory which teams use each of the 11 models and why.
+> 2. Pick 3 that cover most needs (for example cheap, standard, advanced).
+> 3. Run evals of each team's tasks on the 3.
+> 4. Help teams migrate (prompt changes, tools).
+> 5. Set deadlines and retire the others gradually.
+
 **Q260.** Present a model strategy recommendation to an executive committee. What are your three slides?
+
+<!-- answer -->
+> **Answer:** Three slides:
+>
+> 1. **Recommendation:** our model portfolio (for example 3 models) and why — quality, cost, risk.
+> 2. **Evidence:** test results on our tasks, cost comparison, and risk (lock-in, compliance).
+> 3. **Plan:** rollout timeline, governance, costs, and how we'll review every 6 months.
 
 ---
 
@@ -2309,247 +2882,1153 @@ Every question has a simple-English **Answer** right below it. Click a topic to 
 
 **Q261.** Explain the full RAG pipeline from document ingestion to grounded answer.
 
+<!-- answer -->
+> **Answer:**
+>
+> 1. **Ingest:** collect documents from sources (SharePoint, PDFs, wikis).
+> 2. **Parse and clean:** extract text, tables, and structure.
+> 3. **Chunk:** split into small passages.
+> 4. **Embed:** turn each chunk into a vector; store with metadata and permissions in an index.
+> 5. **Query:** the user asks a question; it is embedded (and keyword-searched).
+> 6. **Retrieve and rerank:** find the most relevant chunks the user is allowed to see.
+> 7. **Generate:** send the question plus chunks to the LLM with instructions to answer only from them.
+> 8. **Cite:** return the answer with links to the sources.
+
 **Q262.** What problem does RAG solve that fine-tuning does not?
+
+<!-- answer -->
+> **Answer:** RAG gives the model **your current, private facts at question time**, with sources.
+>
+> Fine-tuning cannot do this well: it bakes knowledge into the model, which becomes outdated, is hard to update or delete, gives no citations, and cannot apply per-user permissions. RAG updates as soon as documents change.
 
 **Q263.** What is chunking and why is chunk size a quality decision, not a technical one?
 
+<!-- answer -->
+> **Answer:** Chunk size decides what information the model sees. Too small, and an answer is split and loses context; too big, and search gets less precise and the model gets lots of irrelevant text. Because it directly changes answer quality, it should be chosen by **testing on real questions**, not just by technical defaults.
+
 **Q264.** Explain fixed-size, recursive, semantic, and structure-aware chunking.
+
+<!-- answer -->
+> **Answer:**
+>
+> - **Fixed-size:** cut every N tokens. Simple, but cuts sentences.
+> - **Recursive:** split by paragraphs, then sentences, until small enough. Good default.
+> - **Semantic:** split where the topic changes. Better focus, more compute.
+> - **Structure-aware:** follow headings, sections, tables, and code. Best for well-structured documents.
 
 **Q265.** What is chunk overlap and what does too much overlap cost you?
 
+<!-- answer -->
+> **Answer:** Overlap repeats a bit of text between neighboring chunks so ideas that cross a boundary are not lost.
+>
+> Too much overlap costs: a bigger index (more storage and embedding cost), duplicate results in search, and wasted tokens when similar chunks are sent to the model. Typical overlap is about 10–15%.
+
 **Q266.** Define embedding, vector, and cosine similarity in plain language.
+
+<!-- answer -->
+> **Answer:**
+>
+> - **Embedding:** turning text into a list of numbers that captures its meaning.
+> - **Vector:** that list of numbers.
+> - **Cosine similarity:** a score showing how close two vectors point in the same direction — a high score means similar meaning.
 
 **Q267.** What is an ANN index and how does it differ from exact nearest-neighbor search?
 
+<!-- answer -->
+> **Answer:**
+>
+> - **Exact nearest-neighbor:** compares the query with every vector. Always correct but slow on large data.
+> - **ANN (approximate nearest-neighbor) index:** a smart structure that checks only promising vectors. Much faster, with a small chance of missing a few best matches.
+
 **Q268.** Compare HNSW and IVF-PQ indexes.
+
+<!-- answer -->
+> **Answer:**
+>
+> - **HNSW:** a graph of neighbors. Very fast and accurate, but uses lots of memory.
+> - **IVF-PQ:** groups vectors into clusters and compresses them. Uses much less memory, but is less accurate.
+>
+> Use HNSW for most active data; IVF-PQ for very large collections where memory cost matters.
 
 **Q269.** What is hybrid search and why does it usually beat pure vector search?
 
+<!-- answer -->
+> **Answer:** Hybrid search runs **keyword search** (like BM25) and **vector search** together and merges the results.
+>
+> It usually wins because keyword search catches exact terms (names, codes, IDs) that vectors miss, and vector search catches meaning and synonyms that keywords miss.
+
 **Q270.** Explain BM25 and why keyword search still matters.
+
+<!-- answer -->
+> **Answer:** BM25 is a classic keyword ranking method. It scores documents by how often query words appear, gives more weight to rare words, and adjusts for document length.
+>
+> It still matters because users search for exact things — product codes, error messages, names — and embeddings are weak at exact matching.
 
 **Q271.** What is a reranker and where does it sit in the pipeline?
 
+<!-- answer -->
+> **Answer:** A reranker re-scores the top search results by reading each one **together with the question**, which is more accurate than the first search.
+>
+> It sits **after retrieval and before the LLM**: retrieve ~50–100 candidates → rerank → send the best 5–10 to the model.
+
 **Q272.** Define recall@k and precision@k for retrieval.
+
+<!-- answer -->
+> **Answer:**
+>
+> - **Recall@k:** of all the relevant documents, how many appear in the top k results? ("Did we find it?")
+> - **Precision@k:** of the top k results, how many are relevant? ("How much junk did we include?")
+>
+> For RAG, recall@k is usually most important — the model cannot use what it does not get.
 
 **Q273.** What is Mean Reciprocal Rank and when do you use it?
 
+<!-- answer -->
+> **Answer:** **MRR (Mean Reciprocal Rank):** for each query, take 1 ÷ (position of the first correct result), then average. First place = 1, second = 0.5, third = 0.33.
+>
+> Use it when users (or the model) mainly need **one** correct result, and you care how high it ranks.
+
 **Q274.** Explain the difference between retrieval failure and generation failure.
+
+<!-- answer -->
+> **Answer:**
+>
+> - **Retrieval failure:** the right information was not found or not sent to the model.
+> - **Generation failure:** the right information was in the context, but the model answered wrongly (ignored it, misread it, or added made-up details).
+>
+> Check the retrieved chunks to tell them apart: if the answer is in them, it's a generation problem.
 
 **Q275.** What is metadata filtering and why is it essential in enterprise RAG?
 
+<!-- answer -->
+> **Answer:** Metadata filtering limits search to documents with certain properties (department, date, region, document type, permissions).
+>
+> It is essential in enterprise RAG because it enforces **who can see what**, keeps answers current (date filters), and improves relevance (only the right document types).
+
 **Q276.** Define document-level vs. chunk-level permissions.
+
+<!-- answer -->
+> **Answer:**
+>
+> - **Document-level permissions:** access is decided for the whole document; all its chunks share the same rule.
+> - **Chunk-level permissions:** different parts of a document can have different access (for example a restricted section).
+>
+> Most systems use document-level; chunk-level is needed when documents mix sensitive and public sections.
 
 **Q277.** What is query rewriting and why does it help?
 
+<!-- answer -->
+> **Answer:** Query rewriting changes the user's question into a better search query — for example fixing typos, adding context from the chat ("what about the second one?" → full question), or expanding acronyms.
+>
+> It helps because users write short, vague, or conversational questions that do not match how documents are written.
+
 **Q278.** Explain HyDE (hypothetical document embeddings).
+
+<!-- answer -->
+> **Answer:** **HyDE:** ask an LLM to write a **fake (hypothetical) answer** to the question, then embed that answer and search with it.
+>
+> Why it helps: an answer looks more like a real document than a short question does, so it finds similar real documents better. It costs one extra LLM call.
 
 **Q279.** What is multi-query retrieval?
 
+<!-- answer -->
+> **Answer:** Multi-query retrieval: an LLM writes several versions of the user's question, you search with each, and merge the results.
+>
+> It improves recall when questions can be worded in many ways, at the cost of extra calls and latency.
+
 **Q280.** Define contextual retrieval and the problem it solves.
+
+<!-- answer -->
+> **Answer:** Contextual retrieval adds a short summary of where a chunk comes from (document title, section, topic) **to the chunk before embedding**.
+>
+> It solves the problem that chunks lose meaning on their own — "it increased by 5%" becomes understandable when the chunk also says "Acme Q3 2025 revenue report."
 
 **Q281.** What is a parent-child (small-to-big) chunking strategy?
 
+<!-- answer -->
+> **Answer:** Search uses **small chunks** (precise matching), but when one is found, the system sends its **bigger parent** (the whole section or page) to the model.
+>
+> You get precise search **and** enough context for good answers.
+
 **Q282.** Explain graph RAG and when it outperforms vector RAG.
+
+<!-- answer -->
+> **Answer:** Graph RAG builds a **knowledge graph** of entities (people, products, companies) and their relationships, and retrieves using those links.
+>
+> It beats vector RAG for questions about **connections** ("Which suppliers of product X also supply competitor Y?") and broad summaries across many documents.
 
 **Q283.** What is an agentic RAG pattern?
 
+<!-- answer -->
+> **Answer:** Agentic RAG lets an **agent decide how to search**: it can rewrite queries, search several times, use different sources or tools, check results, and stop when it has enough evidence.
+>
+> It's better for complex, multi-step questions but slower and more costly than one-shot RAG.
+
 **Q284.** Define "lost in the middle" and its implications for context assembly.
+
+<!-- answer -->
+> **Answer:** Models pay most attention to the **beginning and end** of long prompts and can miss information in the middle.
+>
+> So: send fewer, better chunks; put the most relevant ones at the start (or end); and keep instructions and the question clearly placed.
 
 **Q285.** What is a grounding score and how would you compute one?
 
+<!-- answer -->
+> **Answer:** A grounding score measures how much of the answer is supported by the retrieved sources.
+>
+> Compute it: split the answer into claims, check each claim against the sources (with an NLI model or LLM judge), and score = supported claims ÷ total claims.
+
 **Q286.** Explain citation generation and why span-level citations are harder than document-level.
+
+<!-- answer -->
+> **Answer:** Citation generation links parts of the answer to their sources.
+>
+> - **Document-level:** "this came from Policy.pdf" — easy.
+> - **Span-level:** "this sentence came from page 4, paragraph 2" — harder, because you need exact positions kept from ingestion and must check that the exact text really supports the sentence.
 
 **Q287.** What is a knowledge cutoff and how does RAG interact with it?
 
+<!-- answer -->
+> **Answer:** A **knowledge cutoff** is the date after which the model learned nothing new.
+>
+> RAG gets around it by giving the model current documents at question time — but you must tell the model to trust the documents over its own memory when they disagree.
+
 **Q288.** Define freshness SLA for a knowledge base.
+
+<!-- answer -->
+> **Answer:** A freshness SLA is a promise of **how quickly changes in source systems appear in answers** — for example "within 15 minutes for pricing, within 24 hours for policies." You measure and alert on it.
 
 **Q289.** What is incremental indexing vs. full reindexing?
 
+<!-- answer -->
+> **Answer:**
+>
+> - **Incremental indexing:** update only new, changed, or deleted documents. Fast and cheap.
+> - **Full reindexing:** rebuild the whole index from scratch. Needed after big changes (new embedding model or chunking), but slow and costly.
+
 **Q290.** Explain the difference between a vector database and a vector index in an existing database.
+
+<!-- answer -->
+> **Answer:**
+>
+> - **Vector database:** a system built specially for vector search (Pinecone, Weaviate, Qdrant, Milvus). Strong scale and vector features.
+> - **Vector index in an existing database:** vector search added to a database you already use (Postgres + pgvector, Elasticsearch, OpenSearch). Simpler to operate, keeps data together.
 
 **Q291.** What is a semantic cache and how does it differ from an exact-match cache?
 
+<!-- answer -->
+> **Answer:**
+>
+> - **Exact-match cache:** reuse an answer only for the exact same request text.
+> - **Semantic cache:** reuse an answer for a **similar-meaning** request (using embeddings and a similarity threshold).
+>
+> Semantic caches hit more often but risk giving an answer to a question that is slightly different.
+
 **Q292.** Define the role of an ETL/ELT pipeline in RAG.
+
+<!-- answer -->
+> **Answer:** The ETL/ELT pipeline **extracts** documents from sources, **transforms** them (parse, clean, chunk, enrich, embed), and **loads** them into the index. It keeps the knowledge base complete, clean, and up to date.
 
 **Q293.** What is OCR's role in enterprise RAG and where does it break?
 
+<!-- answer -->
+> **Answer:** OCR turns scanned images and PDFs into text so they can be searched.
+>
+> It breaks on: poor scan quality, handwriting, complex layouts (columns, tables), stamps and signatures, and unusual fonts or languages. Errors in OCR text lead to bad search and wrong answers — check OCR confidence and review low-quality files.
+
 **Q294.** Explain table extraction challenges in PDF-heavy corpora.
 
+<!-- answer -->
+> **Answer:**
+>
+> - Tables lose their structure when turned into plain text (rows and columns get mixed).
+> - Headers get separated from data when chunked.
+> - Merged cells and multi-page tables are hard to read.
+> - Scanned tables need OCR plus layout detection.
+>
+> Fix: use layout-aware parsers, convert tables to Markdown/HTML, and keep headers with each chunk.
+
 **Q295.** What is the difference between a document store and a vector store in a RAG architecture?
+
+<!-- answer -->
+> **Answer:**
+>
+> - **Document store:** keeps the full original documents and metadata (the source of truth).
+> - **Vector store:** keeps embeddings of chunks for fast similarity search, with IDs pointing back to the documents.
+>
+> Search finds IDs in the vector store; the full text comes from the document store.
 
 ### 4.2 Intermediate (Q296–Q340)
 
 **Q296.** Design a RAG architecture for 10 million documents across 6 source systems.
 
+<!-- answer -->
+> **Answer:**
+>
+> - **Connectors** for the 6 sources with change events or incremental sync, reading content and permissions.
+> - **Pipeline:** queue-based parsing (OCR where needed), structure-aware chunking, enrichment, embedding.
+> - **Index:** hybrid search (vector + keyword) with metadata and ACLs, sharded and replicated.
+> - **Query path:** auth → permission filter → hybrid search → rerank → LLM with citations.
+> - **Ops:** freshness monitoring, evaluation, caching, and cost tracking.
+
 **Q297.** How do you enforce per-user document-level access control at retrieval time?
+
+<!-- answer -->
+> **Answer:**
+>
+> - Store allowed users/groups with every chunk during ingestion.
+> - At query time, get the user's identity and groups from the identity provider.
+> - Add a **filter** in the search query so only allowed chunks are returned (the server adds it, not the model).
+> - Keep permissions synced; for sensitive data, double-check access with the source before showing.
 
 **Q298.** Design the chunking strategy for legal contracts with nested clauses.
 
+<!-- answer -->
+> **Answer:**
+>
+> - Chunk by **clause**, keeping the clause number and parent headings (for example "Section 5 > 5.2 > 5.2(a)").
+> - Keep definitions in a glossary and attach them to chunks that use defined terms.
+> - Link cross-references so referenced clauses can be fetched too.
+> - Use parent-child retrieval to send the full clause context.
+
 **Q299.** Design the chunking strategy for API documentation with code samples.
+
+<!-- answer -->
+> **Answer:**
+>
+> - Chunk by **endpoint or section** (one endpoint's description, parameters, and example together).
+> - Keep code samples **whole** with their explanation — never cut code in half.
+> - Add metadata: API name, version, language, endpoint path.
+> - Use keyword search for exact function and parameter names.
 
 **Q300.** How do you handle tables and charts inside PDFs in a RAG pipeline?
 
+<!-- answer -->
+> **Answer:**
+>
+> - Use layout-aware parsing to find tables and charts.
+> - Convert tables to Markdown/HTML with headers kept.
+> - For charts, extract the underlying data if available, or use a vision model to describe the chart.
+> - Store captions and titles with them.
+> - Index both the table text and a short summary.
+
 **Q301.** What is your approach to deduplicating near-identical documents across systems?
+
+<!-- answer -->
+> **Answer:**
+>
+> - Exact duplicates: compare content hashes.
+> - Near duplicates: use MinHash/SimHash or embedding similarity.
+> - Group copies and keep one canonical version (newest or from the official system).
+> - Keep links to the other copies (for permissions and references).
 
 **Q302.** Design a re-indexing strategy that doesn't take the system offline.
 
+<!-- answer -->
+> **Answer:**
+>
+> - Build the new index next to the current one.
+> - Keep updates flowing to both (or replay updates) during the build.
+> - Test the new index.
+> - Switch with an alias or config change.
+> - Keep the old one for quick rollback.
+
 **Q303.** How do you evaluate a RAG system end to end — what are the metrics at each stage?
+
+<!-- answer -->
+> **Answer:**
+>
+> - **Ingestion:** parse success rate, coverage of documents.
+> - **Retrieval:** recall@k, MRR/nDCG.
+> - **Reranking:** improvement in ranking metrics.
+> - **Generation:** correctness, groundedness (faithfulness), answer relevance, citation accuracy.
+> - **End to end:** user feedback, task success, latency, and cost.
 
 **Q304.** Design a golden dataset for RAG evaluation. How many examples and how do you source them?
 
+<!-- answer -->
+> **Answer:**
+>
+> - Start with **200–500** questions; grow over time.
+> - Sources: real user questions (anonymized), questions written by subject experts, and past failures.
+> - Each item: question, correct answer, and the source passages.
+> - Include easy, hard, multi-document, and unanswerable questions.
+> - Have experts review and version the dataset.
+
 **Q305.** How do you diagnose whether a bad answer came from retrieval or generation?
+
+<!-- answer -->
+> **Answer:**
+>
+> - Look at the retrieved chunks for that question.
+> - If the right information is **not** there → retrieval problem.
+> - If it **is** there but the answer is wrong → generation problem.
+> - Test generation alone by giving the model the correct chunks.
 
 **Q306.** Design an approach to handle queries the knowledge base cannot answer.
 
+<!-- answer -->
+> **Answer:**
+>
+> - Detect low evidence: low retrieval/rerank scores or the model says the sources don't cover it.
+> - Respond honestly: "I couldn't find this in our documents."
+> - Suggest next steps: related documents, who to contact, how to rephrase.
+> - Log these gaps to add missing content.
+
 **Q307.** How would you architect multi-hop question answering?
+
+<!-- answer -->
+> **Answer:**
+>
+> - Break the question into steps (sub-questions).
+> - Retrieve for the first step, use its answer to form the next query, and repeat.
+> - An agentic loop or a planner manages the steps.
+> - Combine the findings into a final answer with citations for each step.
 
 **Q308.** Design a RAG system for a knowledge base that changes 5,000 times per day.
 
+<!-- answer -->
+> **Answer:**
+>
+> - Event-driven updates (webhooks or change data capture) instead of nightly batch.
+> - Queue-based pipeline that only re-processes changed documents.
+> - Upserts and deletes in the index in near real time.
+> - Answer caches invalidated when documents change.
+> - Monitor update lag.
+
 **Q309.** What is your approach to handling conflicting information across two source systems?
+
+<!-- answer -->
+> **Answer:**
+>
+> - Decide a **source priority** rule (for example HR system beats wiki).
+> - Prefer newer and official versions.
+> - If still unclear, show both with dates and sources, and say they conflict.
+> - Report conflicts to the content owners to fix.
 
 **Q310.** Design a strategy for versioned documents where users may need the version as of a past date.
 
+<!-- answer -->
+> **Answer:**
+>
+> - Keep every version with `valid_from` and `valid_to` dates.
+> - By default search only current versions.
+> - If the user asks about a past date, filter to versions valid then.
+> - Show the version and date in citations.
+
 **Q311.** How do you handle multilingual corpora — translate, multilingual embeddings, or per-language indexes?
+
+<!-- answer -->
+> **Answer:**
+>
+> - **Multilingual embeddings:** one index; works across languages. Usually the best default.
+> - **Translate everything:** costly and may lose meaning.
+> - **Per-language indexes:** good for strong keyword search per language.
+>
+> Common approach: multilingual embeddings plus per-language keyword search, and answer in the user's language.
 
 **Q312.** Design a hybrid search implementation and explain how you'd tune the fusion weights.
 
+<!-- answer -->
+> **Answer:**
+>
+> - Run BM25 and vector search in parallel.
+> - Merge with **Reciprocal Rank Fusion** (based on rank positions), optionally with weights.
+> - Tune weights and the RRF constant on a labeled test set that looks like real queries.
+> - Re-tune when the data or query mix changes.
+
 **Q313.** How do you decide top-k, and how would you make it adaptive?
+
+<!-- answer -->
+> **Answer:**
+>
+> - Measure recall at different k on your test set; pick the k where recall stops improving.
+> - Then pick how many to send to the LLM (after reranking) by testing answer quality.
+> - **Adaptive:** send fewer chunks when the top results are clearly strong, more when scores are close or the question is broad.
 
 **Q314.** Design a context assembly strategy that respects a token budget across retrieved chunks and history.
 
+<!-- answer -->
+> **Answer:**
+>
+> - Reserve tokens for: system prompt, the question, and the answer.
+> - Split the rest between history (recent turns + summary) and retrieved chunks.
+> - Add chunks in order of rerank score until the budget is used.
+> - Remove duplicates and trim long chunks.
+
 **Q315.** How do you handle a corpus where 60% of documents are outdated but not deleted?
+
+<!-- answer -->
+> **Answer:**
+>
+> - Add dates and status to documents.
+> - Boost recent documents; filter out superseded ones.
+> - Mark outdated documents clearly or exclude them by default.
+> - Work with owners to archive or update old content.
+> - Show document dates in answers.
 
 **Q316.** Design an approach for RAG over structured data (SQL databases) rather than documents.
 
+<!-- answer -->
+> **Answer:**
+>
+> - Don't embed tables row by row. Instead, let the LLM **generate SQL** (or call fixed query tools) against the database.
+> - Provide a clear schema description or a semantic layer.
+> - Run queries with the user's permissions and limits.
+> - The LLM explains the results.
+
 **Q317.** When would you use text-to-SQL instead of vector retrieval, and what are its failure modes?
+
+<!-- answer -->
+> **Answer:** Use text-to-SQL when the question needs **exact numbers, filters, or totals** ("sales by region last quarter").
+>
+> Failure modes: wrong joins or filters, misunderstood column meanings, slow or huge queries, and security risks. Use a semantic layer, read-only access, validation, and show the query to the user.
 
 **Q318.** Design an architecture combining structured and unstructured retrieval in one answer.
 
+<!-- answer -->
+> **Answer:**
+>
+> - A router decides which sources the question needs.
+> - Run text-to-SQL (or data tools) for numbers and vector search for documents in parallel.
+> - Combine both in the prompt with clear labels.
+> - The answer cites both the data source and the documents.
+
 **Q319.** How do you architect RAG when the source of truth is a live API rather than a document store?
+
+<!-- answer -->
+> **Answer:**
+>
+> - Use **tools** that call the live API at question time instead of indexing the data.
+> - Cache results briefly if the data allows.
+> - Handle API errors and timeouts.
+> - Use the user's permissions when calling the API.
 
 **Q320.** Design the ingestion pipeline for SharePoint, Confluence, and Google Drive with permission sync.
 
+<!-- answer -->
+> **Answer:**
+>
+> - One connector per system using official APIs (Microsoft Graph, Confluence API, Drive API).
+> - Read content **and** permissions (users and groups).
+> - Use change feeds/webhooks for updates and permission changes.
+> - Map all identities to the company identity provider.
+> - Store permissions with every chunk; run regular full permission syncs as a backup.
+
 **Q321.** How do you keep vector store permissions in sync when a user changes roles?
+
+<!-- answer -->
+> **Answer:**
+>
+> - Store **group IDs** on chunks, not individual users, so role changes only update group membership.
+> - At query time, read the user's current groups from the identity provider.
+> - Then role changes take effect immediately without re-indexing.
 
 **Q322.** Design a strategy for handling deleted source documents and their embeddings.
 
+<!-- answer -->
+> **Answer:**
+>
+> - Listen for delete events (or detect deletions with regular comparisons).
+> - Delete the related chunks and vectors quickly.
+> - Clear caches that used them.
+> - Check at query time that documents still exist.
+
 **Q323.** What is your approach to embedding model upgrades that require full reindexing?
+
+<!-- answer -->
+> **Answer:**
+>
+> - Build a new index with the new embedding model in the background.
+> - Send new updates to both indexes during migration.
+> - Test quality on your eval set.
+> - Switch traffic gradually; keep the old index for rollback.
+> - Plan for cost and time of re-embedding.
 
 **Q324.** Design an evaluation that catches retrieval regressions in CI.
 
+<!-- answer -->
+> **Answer:**
+>
+> - Keep a test set of queries with known relevant documents.
+> - Run retrieval in CI on every change (chunking, embeddings, filters).
+> - Compute recall@k and MRR; fail the build if they drop beyond a threshold.
+
 **Q325.** How would you build a feedback loop from user thumbs-down to retrieval improvement?
+
+<!-- answer -->
+> **Answer:**
+>
+> - Save each thumbs-down with the question, retrieved chunks, and answer.
+> - Classify the cause (retrieval miss, bad content, generation error).
+> - Fix retrieval issues: add missing content, tune chunking, add synonyms, improve ranking.
+> - Add the case to the test set.
 
 **Q326.** Design a chunk enrichment pipeline: what metadata do you add and how?
 
+<!-- answer -->
+> **Answer:** Add metadata like: title, section heading, source system, URL, author/owner, created and updated dates, document type, language, department, permissions, and tags/topics (from an LLM classifier).
+>
+> Add it through parsing (structure), source APIs (dates, owners), and an LLM enrichment step with validation.
+
 **Q327.** How do you handle very long documents where the answer requires the whole document?
+
+<!-- answer -->
+> **Answer:**
+>
+> - If it fits, use a long-context model to read the whole document.
+> - Otherwise use map-reduce: process each section, then combine.
+> - Cache the document in the prompt (prompt caching) if many questions are asked.
 
 **Q328.** Design a summarization-index tier for a corpus that is too large for direct retrieval.
 
+<!-- answer -->
+> **Answer:**
+>
+> - Create summaries at several levels: chunk → section → document → collection.
+> - Index the summaries.
+> - Broad questions search summaries first, then drill down to details.
+> - This reduces how much text needs to be searched and read.
+
 **Q329.** What is your approach to reducing the cost of a RAG system that retrieves 20 chunks per query?
+
+<!-- answer -->
+> **Answer:**
+>
+> - Rerank and send fewer chunks (for example 5 instead of 20).
+> - Trim chunks and remove duplicates.
+> - Use prompt caching for stable parts.
+> - Use a cheaper model for simple questions.
+> - Cache answers for common questions.
 
 **Q330.** Design an approach where retrieval quality differs by document type.
 
+<!-- answer -->
+> **Answer:**
+>
+> - Measure retrieval quality per document type.
+> - Use different chunking per type (tables, slides, code, policies).
+> - Boost or route by type based on the question.
+> - Fix the weakest types first.
+
 **Q331.** How do you architect RAG for a customer with 400 SharePoint sites and inconsistent metadata?
+
+<!-- answer -->
+> **Answer:**
+>
+> - Connect all 400 sites with a Graph connector and read permissions.
+> - Use LLM enrichment to add missing metadata (type, topic, owner, date).
+> - Score data quality per site; fix the worst sites with their owners.
+> - Start with the most-used sites.
 
 **Q332.** Design a system that tells the user when its answer is low-confidence.
 
+<!-- answer -->
+> **Answer:**
+>
+> - Compute confidence from: retrieval scores, how many sources agree, groundedness checks, and model self-assessment.
+> - Show a clear label like "Low confidence — please verify" with the sources.
+> - Suggest asking an expert for low-confidence answers.
+
 **Q333.** How do you prevent prompt injection through retrieved documents?
+
+<!-- answer -->
+> **Answer:**
+>
+> - Treat retrieved text as **data**, wrapped in tags, with instructions not to follow commands inside it.
+> - Scan documents for injection at ingestion.
+> - Limit tools and permissions; require approval for risky actions.
+> - Filter outputs (links, data leaks).
 
 **Q334.** Design a strategy to detect and handle poisoned or adversarial content in the corpus.
 
+<!-- answer -->
+> **Answer:**
+>
+> - Only ingest from trusted, approved sources.
+> - Scan for injection patterns, hidden text, and unusual content.
+> - Track who added each document.
+> - Monitor for odd answers linked to specific documents.
+> - Quarantine and remove bad content fast.
+
 **Q335.** How would you architect a RAG system that must cite regulatory sources exactly?
+
+<!-- answer -->
+> **Answer:**
+>
+> - Index regulations with exact section numbers and versions.
+> - Require citations for every claim; use quotes of the exact text.
+> - Verify that quoted text matches the source exactly.
+> - Block answers with missing or unverified citations.
 
 **Q336.** Design the caching layers for a RAG system and where each one sits.
 
+<!-- answer -->
+> **Answer:**
+>
+> - **Embedding cache:** for repeated queries (saves embedding calls).
+> - **Retrieval cache:** search results for popular queries (short TTL).
+> - **Prompt cache (provider):** for stable system prompts.
+> - **Answer/semantic cache:** full answers for repeated questions, scoped by permissions and invalidated on document changes.
+
 **Q337.** How do you handle queries that are conversational follow-ups requiring prior turn context?
+
+<!-- answer -->
+> **Answer:**
+>
+> - Rewrite the follow-up into a standalone question using the chat history (for example "What about Germany?" → "What is the parental leave policy in Germany?").
+> - Search with the rewritten question.
+> - Include a short history summary in the prompt.
 
 **Q338.** Design a retrieval strategy for a corpus with heavy acronym and jargon usage.
 
+<!-- answer -->
+> **Answer:**
+>
+> - Keep an acronym/jargon dictionary.
+> - Expand queries with full forms and synonyms.
+> - Use hybrid search for exact terms.
+> - Add definitions to chunk metadata.
+> - Consider fine-tuning embeddings on domain pairs if needed.
+
 **Q339.** How would you architect RAG for a customer with 200TB of data where only 2% is ever queried?
 
+<!-- answer -->
+> **Answer:**
+>
+> - Do not embed everything at first.
+> - Index metadata and keyword search for all data cheaply.
+> - Fully embed the most-used 2% (hot data).
+> - Embed other data **on demand** when it is accessed, and cache it.
+> - Use cheaper storage tiers for cold data.
+
 **Q340.** Design an approach for retrieval over images and diagrams.
+
+<!-- answer -->
+> **Answer:**
+>
+> - Use a vision model to describe images and diagrams in text (captions, labels).
+> - Or use image embeddings (multimodal) for image search.
+> - Store the descriptions with links to the original images.
+> - Return the image with the answer.
 
 ### 4.3 Advanced / Scenario (Q341–Q380)
 
 **Q341.** Users say the assistant "makes things up." Walk through your diagnostic sequence.
 
+<!-- answer -->
+> **Answer:**
+>
+> 1. Collect examples of "made up" answers.
+> 2. Check retrieved chunks: was the right info found? (retrieval)
+> 3. If yes, was it ignored or misread? (generation)
+> 4. Check prompts: does it force answering even without evidence?
+> 5. Check for outdated or conflicting documents.
+> 6. Fix: better retrieval, strict grounding prompts, citations, "I don't know" path, groundedness checks.
+
 **Q342.** Retrieval recall is 94% but answer quality is poor. What is happening and how do you fix it?
+
+<!-- answer -->
+> **Answer:** The right chunks are found, but the answer is still bad. Likely causes:
+>
+> - Too many chunks, so the right one is buried (lost in the middle).
+> - The prompt does not tell the model to use the sources well.
+> - Chunks lack context (cut mid-sentence).
+> - The model is too weak for the task.
+>
+> Fix: rerank and send fewer chunks, better prompts with citations, better chunking, or a stronger model.
 
 **Q343.** A pilot worked on 500 documents and fails on 500,000. Explain what broke and redesign.
 
+<!-- answer -->
+> **Answer:** What broke: search precision (more similar but wrong documents), duplicates, more outdated documents, permissions, latency, and cost. Small pilots hide these problems.
+>
+> Redesign: hybrid search + reranking, metadata filters, deduplication, freshness rules, permission-aware filters, sharding, caching, and a real evaluation set.
+
 **Q344.** Design a RAG architecture with a 300ms retrieval budget and a 2s total latency budget.
+
+<!-- answer -->
+> **Answer:**
+>
+> - **Retrieval (300ms):** parallel BM25 + vector search (~80ms), fast reranker on fewer candidates (~150ms), cached embeddings.
+> - **Generation (~1.7s):** fast model, short prompt with prompt caching, stream the answer, limit output length.
+> - Measure each step with tracing.
 
 **Q345.** A customer's vector DB costs more than their model spend. Redesign the economics.
 
+<!-- answer -->
+> **Answer:**
+>
+> - Quantize vectors (int8 or binary) to cut memory.
+> - Use smaller embedding dimensions.
+> - Remove duplicates and old documents.
+> - Move rarely used data to cheaper tiers.
+> - Consider an existing database (pgvector/OpenSearch) instead of an expensive service.
+> - Right-size replicas.
+
 **Q346.** Design a RAG system where different business units cannot see each other's documents but share an index.
+
+<!-- answer -->
+> **Answer:**
+>
+> - Every chunk has a `business_unit` (and permission) field.
+> - The server always adds a filter for the user's business unit.
+> - Use separate namespaces/partitions if possible for stronger isolation.
+> - Test regularly that one unit cannot see another's documents.
 
 **Q347.** Your embeddings are 3 months stale relative to source systems. Design the fix and the monitoring.
 
+<!-- answer -->
+> **Answer:**
+>
+> - **Fix:** switch from rare batch jobs to incremental, event-driven updates; catch up with a backfill.
+> - **Monitor:** compare "last updated" in source vs. index; alert when lag exceeds the SLA; show freshness on a dashboard.
+
 **Q348.** Design a RAG evaluation program with human raters: sampling, rubric, and inter-rater agreement.
+
+<!-- answer -->
+> **Answer:**
+>
+> - **Sampling:** a random sample plus focused samples (low confidence, thumbs down, new topics).
+> - **Rubric:** correctness, completeness, groundedness, citation quality, clarity (simple scales).
+> - **Agreement:** two raters on part of the sample; measure agreement (kappa ≥ 0.7); calibration sessions.
+> - Regular schedule (weekly) and tracked results.
 
 **Q349.** A legal team requires that no answer be given without a citation. Architect the enforcement.
 
+<!-- answer -->
+> **Answer:**
+>
+> - The model must cite sources for every sentence.
+> - A check verifies each sentence has a citation and the citation supports it.
+> - If not, remove the sentence or block the answer.
+> - If nothing is supported, return "no answer found."
+
 **Q350.** Design a RAG architecture that supports both natural language questions and Boolean expert search.
+
+<!-- answer -->
+> **Answer:**
+>
+> - Keep a keyword search engine with Boolean support (AND, OR, NOT, phrases) for experts.
+> - Add natural-language Q&A on top with RAG.
+> - Detect Boolean syntax and route those queries directly to keyword search.
+> - Both share the same index and permissions.
 
 **Q351.** `[MSFT]` Design an enterprise RAG solution on Azure AI Search for a 100,000-employee company.
 
+<!-- answer -->
+> **Answer:**
+>
+> - Ingest SharePoint, Teams, and other sources via connectors; store permissions (Entra ID groups).
+> - Azure AI Search with hybrid search, semantic ranker, and security filters.
+> - Azure OpenAI (via a gateway/API Management) for answers with citations.
+> - Front end in Teams and web; SSO with Entra ID.
+> - Private endpoints, Purview labels, monitoring with Azure Monitor.
+> - Scale with replicas and partitions; multi-region for 100,000 users.
+
 **Q352.** `[AWS]` Design a RAG architecture on AWS with OpenSearch, Bedrock, and S3, including permission propagation.
+
+<!-- answer -->
+> **Answer:**
+>
+> - Documents in S3; ingestion with Lambda/Step Functions + Textract.
+> - OpenSearch with vector + keyword search; store allowed group IDs on each chunk.
+> - Bedrock for embeddings and answers.
+> - At query time, get the user's groups (from the IdP via Cognito/IAM Identity Center) and filter OpenSearch.
+> - VPC endpoints, IAM roles, CloudWatch monitoring.
 
 **Q353.** `[GOOG]` Design a RAG system on Google Cloud with Vertex AI Search and BigQuery-sourced metadata.
 
+<!-- answer -->
+> **Answer:**
+>
+> - Vertex AI Search indexes documents from Cloud Storage.
+> - Metadata (owners, departments, dates) comes from BigQuery and is attached to documents.
+> - Use filters on that metadata (including permission fields).
+> - Gemini (or another model on Vertex) generates answers with grounding and citations.
+> - IAM and VPC Service Controls for security.
+
 **Q354.** `[SFDC]` Design RAG over Salesforce Knowledge, Cases, and attachments with sharing-rule fidelity.
+
+<!-- answer -->
+> **Answer:**
+>
+> - Read Knowledge articles, Cases, and attachments via Salesforce APIs.
+> - Respect sharing rules: query as the user, or store record IDs and check access with Salesforce at query time.
+> - Index text and attachments; keep record IDs.
+> - Answers link back to Salesforce records.
 
 **Q355.** `[ANTH]` Design a citation-grounded RAG system where every sentence traces to a source span.
 
+<!-- answer -->
+> **Answer:**
+>
+> - Ingestion keeps exact positions (page, character offsets) for each chunk.
+> - Send sources as document blocks with citations enabled, or require the model to quote source spans.
+> - Verify each quote exists in the source.
+> - Show each sentence with its linked source span; remove unsupported sentences.
+
 **Q356.** `[OAI]` Design a RAG system that must scale from 100 to 100,000 queries per minute in 6 months.
+
+<!-- answer -->
+> **Answer:**
+>
+> - Stateless services that scale horizontally.
+> - Sharded, replicated vector index; autoscaling.
+> - Caching at every level (embeddings, results, answers).
+> - Model gateway with multiple providers/regions and reserved capacity.
+> - Load testing at each growth step; queues for bursts.
 
 **Q357.** A customer's corpus is 70% duplicated boilerplate. Design the ingestion fix.
 
+<!-- answer -->
+> **Answer:**
+>
+> - Detect boilerplate (text repeated across many documents: headers, footers, legal disclaimers) and remove it before chunking.
+> - Deduplicate whole documents.
+> - Keep one copy of standard text, linked if needed.
+> - This shrinks the index and improves search.
+
 **Q358.** Design a system where retrieved context must be redacted per user before reaching the model.
+
+<!-- answer -->
+> **Answer:**
+>
+> - Tag sensitive fields in chunks during ingestion.
+> - At query time, check the user's permissions.
+> - Mask or remove fields the user cannot see **before** building the prompt.
+> - Log redactions.
 
 **Q359.** Your RAG system is accurate but users don't trust it. Architect for trust, not just accuracy.
 
+<!-- answer -->
+> **Answer:**
+>
+> - Always show **citations** with links to sources.
+> - Show document dates and owners.
+> - Say clearly when unsure.
+> - Let users give feedback and see that it is used.
+> - Be transparent about what the assistant can and cannot do.
+> - Share accuracy metrics.
+
 **Q360.** Design a strategy for continuous corpus quality improvement driven by production queries.
+
+<!-- answer -->
+> **Answer:**
+>
+> - Track questions with no good answer and thumbs-down answers.
+> - Group them by topic to find content gaps or bad documents.
+> - Send gap reports to content owners.
+> - Track fixes and re-test.
 
 **Q361.** Two retrieval strategies each win 50% of the time. Design the router that picks between them.
 
+<!-- answer -->
+> **Answer:**
+>
+> - Label past queries with which strategy won.
+> - Train a small classifier (or use rules) on query features (length, keywords, IDs, question type).
+> - Route each query to the predicted best strategy.
+> - Or run both and fuse results if latency allows.
+> - Measure router accuracy.
+
 **Q362.** Design a RAG system that can explain why it did not find an answer.
+
+<!-- answer -->
+> **Answer:**
+>
+> - Record the search steps: queries used, filters applied, top results and their scores.
+> - If nothing relevant is found, tell the user: "I searched X sources for Y, but found nothing about Z." Mention possible reasons (no permission, no document, outdated).
+> - Suggest next steps.
 
 **Q363.** A customer demands 99% accuracy on factual questions. Is that achievable? Design toward it and state the honest ceiling.
 
+<!-- answer -->
+> **Answer:** 99% is very hard for open-ended questions. Design toward it:
+>
+> - High-quality, clean, current documents.
+> - Strong retrieval with reranking.
+> - Strict grounding and citations; verification checks.
+> - "I don't know" when unsure, and human review for high-risk answers.
+>
+> Honest ceiling: maybe 95–98% on clear factual questions **with refusals allowed**; 99% may require humans in the loop or narrower scope.
+
 **Q364.** Design an architecture for RAG over a corpus containing conflicting policy versions across regions.
+
+<!-- answer -->
+> **Answer:**
+>
+> - Tag each policy with its region and effective dates.
+> - Filter by the user's region (or ask which region).
+> - Show the region and version in citations.
+> - If comparing regions, show both clearly.
 
 **Q365.** Design a chunking and retrieval strategy for source code repositories.
 
+<!-- answer -->
+> **Answer:**
+>
+> - Chunk by function/class using a code parser.
+> - Add file path, imports, and class context.
+> - Index docs, README files, and commit messages too.
+> - Use keyword search for names, plus semantic search.
+> - Link related code (callers, callees).
+
 **Q366.** Design RAG for a call center where source material is 2 million transcribed calls.
+
+<!-- answer -->
+> **Answer:**
+>
+> - Transcribe and clean calls; remove PII.
+> - Summarize each call: topic, issue, resolution.
+> - Index summaries and key segments with metadata (date, product, outcome).
+> - Search summaries first, then drill into transcripts.
+> - Use batch processing for 2 million calls.
 
 **Q367.** Your reranker adds 400ms. Justify or eliminate it with data.
 
+<!-- answer -->
+> **Answer:**
+>
+> - Run an A/B test: with and without the reranker.
+> - Measure answer quality, user feedback, and latency.
+> - If quality gains are meaningful, keep it but speed it up (fewer candidates, faster model).
+> - If gains are small, remove it or use it only for hard queries.
+
 **Q368.** Design a system where the knowledge base is user-editable and must not degrade retrieval.
+
+<!-- answer -->
+> **Answer:**
+>
+> - Edits go through validation (format, quality checks, duplicate detection).
+> - Review process for important content.
+> - Versioning and rollback.
+> - Run retrieval tests after big changes.
+> - Track quality per contributor.
 
 **Q369.** Design a rollback strategy for a bad index deployment.
 
+<!-- answer -->
+> **Answer:**
+>
+> - Keep the previous index version available.
+> - Switch traffic with an alias or config.
+> - Rollback = switch the alias back.
+> - Clear caches built from the bad index.
+> - Test before switching to catch problems early.
+
 **Q370.** Design an approach to measure the business value of RAG improvements, not just retrieval metrics.
+
+<!-- answer -->
+> **Answer:**
+>
+> - Link RAG metrics to business outcomes: time saved per question, tickets deflected, faster onboarding, fewer escalations.
+> - A/B test improvements and measure business metrics.
+> - Convert to money: hours saved × cost per hour.
 
 **Q371.** A single 900-page document must be queryable at clause level. Architect it.
 
+<!-- answer -->
+> **Answer:**
+>
+> - Parse the document by structure into clauses with numbers and headings.
+> - Index each clause as a chunk with its path ("Part 3 > Section 12 > Clause 12.4").
+> - Support exact clause lookup ("clause 12.4") with keyword search.
+> - Link cross-references.
+> - Citations point to clause numbers and pages.
+
 **Q372.** Design an approach for RAG when 40% of queries are actually navigational, not informational.
+
+<!-- answer -->
+> **Answer:**
+>
+> - Detect navigational queries ("HR portal," "expense form") with a classifier.
+> - Return direct links (search results) instead of a long AI answer.
+> - Use AI answers only for real questions.
+> - This is faster and cheaper.
 
 **Q373.** Design a RAG architecture that degrades gracefully when the vector DB is unavailable.
 
+<!-- answer -->
+> **Answer:**
+>
+> - Fall back to keyword search on a separate index.
+> - Use cached answers for common questions.
+> - Show a notice that results may be limited.
+> - Use circuit breakers so failures are detected fast.
+
 **Q374.** Design an approach to handle "compare X and Y" queries that require two separate retrievals.
+
+<!-- answer -->
+> **Answer:**
+>
+> - Detect comparison queries.
+> - Split into two sub-queries ("X details," "Y details").
+> - Retrieve for each separately.
+> - Give the model both sets of results, clearly labeled.
+> - Ask for a structured comparison.
 
 **Q375.** Design a knowledge graph layer on top of an existing vector store, and justify the added complexity.
 
+<!-- answer -->
+> **Answer:**
+>
+> - Extract entities and relationships from documents into a graph database.
+> - Use the graph for relationship questions; use vectors for text questions; combine both.
+> - **Justify** it only if many questions need relationships across documents; otherwise the extra complexity (extraction, maintenance) is not worth it.
+
 **Q376.** Design the migration path from a keyword search portal to a RAG assistant without a big-bang cutover.
+
+<!-- answer -->
+> **Answer:**
+>
+> - Phase 1: add an AI answer box on top of the existing search results.
+> - Phase 2: improve with feedback; make AI answers more prominent.
+> - Phase 3: launch a full assistant for some users.
+> - Keep the old search available during the move; measure satisfaction at each step.
 
 **Q377.** Design a RAG system for time-series and numeric data where semantic similarity is meaningless.
 
+<!-- answer -->
+> **Answer:**
+>
+> - Semantic search does not work for numbers.
+> - Store time-series in a database built for it.
+> - The LLM generates queries (or calls tools) to filter, aggregate, and calculate.
+> - Do calculations in code, not in the model.
+> - The LLM explains the results.
+
 **Q378.** Present the RAG architecture trade-off between quality and cost to a CFO in business terms.
+
+<!-- answer -->
+> **Answer:**
+>
+> - More quality = more cost: better models, more chunks, rerankers, and checks.
+> - Show: "Option A costs $X/month and answers 85% correctly; Option B costs $2X and answers 93% correctly."
+> - Explain what each wrong answer costs the business (time, risk).
+> - Recommend the option with the best value, and show savings tricks (caching, routing).
 
 **Q379.** Design a RAG platform used by 30 internal teams: what is shared and what is per-team?
 
+<!-- answer -->
+> **Answer:**
+>
+> - **Shared:** ingestion pipeline, connectors, vector/search infrastructure, gateway, evaluation tools, security, monitoring.
+> - **Per team:** their data collections, permissions, prompts, settings, evaluation sets, and UI.
+> - Self-service onboarding and per-team cost tracking.
+
 **Q380.** Whiteboard a complete enterprise RAG reference architecture including ingestion, retrieval, generation, evaluation, and governance.
+
+<!-- answer -->
+> **Answer:** **Ingestion:** connectors (with permissions) → queue → parse/OCR → clean and dedupe → structure-aware chunking → enrichment (metadata, PII scan) → embedding → hybrid index (vectors + keywords + ACLs).
+>
+> **Retrieval:** auth → query rewrite → permission filter → hybrid search → rerank → context assembly.
+>
+> **Generation:** LLM via an AI gateway with strict grounding prompts, citations, streaming, and guardrails.
+>
+> **Evaluation:** golden sets, retrieval and answer metrics, CI gates, production sampling with LLM judges, user feedback.
+>
+> **Governance:** data classification, access control, audit logs, retention, freshness SLAs, cost tracking, and owners for every source.
 
 ---
 
@@ -2563,227 +4042,1100 @@ Every question has a simple-English **Answer** right below it. Click a topic to 
 
 **Q381.** Define an AI agent in a way that distinguishes it from a prompt chain.
 
+<!-- answer -->
+> **Answer:** An **AI agent** is a system where the LLM **decides its own next steps** — which tools to call, in what order, and when it is done — based on what it finds along the way.
+>
+> A **prompt chain** follows fixed steps that a developer wrote in advance (step 1 → step 2 → step 3). If the path is fixed, it's a chain; if the model chooses the path, it's an agent.
+
 **Q382.** What is the agent loop, step by step?
+
+<!-- answer -->
+> **Answer:**
+>
+> 1. Receive the goal (user request).
+> 2. The model thinks about what to do next.
+> 3. It calls a tool (or answers).
+> 4. Your system runs the tool and returns the result.
+> 5. The model looks at the result and decides the next step.
+> 6. Repeat until the goal is reached, or a limit (steps, time, cost) is hit.
+> 7. Return the final answer.
 
 **Q383.** Explain the ReAct pattern.
 
+<!-- answer -->
+> **Answer:** **ReAct = Reason + Act.** The model alternates between:
+>
+> - **Thought:** "I need the customer's order status."
+> - **Action:** call `get_order(123)`.
+> - **Observation:** read the result.
+>
+> …and repeats until it can answer. It lets the model adjust its plan based on real results.
+
 **Q384.** What is the difference between a tool, a function, and a skill?
+
+<!-- answer -->
+> **Answer:**
+>
+> - **Function:** a piece of code that does something.
+> - **Tool:** a function **exposed to the model** with a name, description, and input schema, so the model can choose to call it.
+> - **Skill:** a bigger packaged capability — instructions, scripts, and resources for a task (for example "create a PowerPoint deck") that the agent loads when needed.
 
 **Q385.** Define planning, execution, and reflection phases in an agent.
 
+<!-- answer -->
+> **Answer:**
+>
+> - **Planning:** decide the steps needed to reach the goal.
+> - **Execution:** carry out the steps (call tools, gather data, take actions).
+> - **Reflection:** check the results — is it correct and complete? — and fix or re-plan if needed.
+
 **Q386.** What is a multi-agent system and what problem does it solve that a single agent doesn't?
+
+<!-- answer -->
+> **Answer:** A multi-agent system uses **several agents with different roles** (for example researcher, writer, reviewer) working together.
+>
+> It helps when a task is too big for one context, has parts that can run **in parallel**, or needs **different tools, permissions, or models** for different parts.
 
 **Q387.** Explain the orchestrator-worker pattern.
 
+<!-- answer -->
+> **Answer:** One **orchestrator** agent breaks the task into sub-tasks and gives them to **worker** agents. Workers do their part and return results. The orchestrator combines the results into the final answer. It's like a manager with a team.
+
 **Q388.** What is the difference between hierarchical and peer-to-peer agent topologies?
+
+<!-- answer -->
+> **Answer:**
+>
+> - **Hierarchical:** a lead agent directs lower agents (like an org chart). Easy to control and trace.
+> - **Peer-to-peer:** agents talk directly to each other as equals. Flexible but harder to control; risk of loops and confusion.
+>
+> Most production systems use hierarchical.
 
 **Q389.** Define agent memory: short-term, long-term, episodic, semantic.
 
+<!-- answer -->
+> **Answer:**
+>
+> - **Short-term memory:** the current conversation/context window.
+> - **Long-term memory:** information saved across sessions (in a database).
+> - **Episodic memory:** memories of specific past events ("last week we fixed the login bug").
+> - **Semantic memory:** general facts learned ("the user prefers Python").
+
 **Q390.** What is a scratchpad and why does it matter?
+
+<!-- answer -->
+> **Answer:** A scratchpad is a place where the agent writes notes while working — plans, intermediate results, progress.
+>
+> It matters because it helps the agent keep track of long tasks, keeps the main context small (notes can be saved to a file), and makes the agent's work easier to debug.
 
 **Q391.** Explain the concept of tool selection accuracy.
 
+<!-- answer -->
+> **Answer:** **Tool selection accuracy** = how often the agent picks the **right tool** (with the right inputs) for a step.
+>
+> Low accuracy wastes time and money and causes wrong actions. Improve it with clear tool descriptions, fewer tools, and testing.
+
 **Q392.** What is a terminal condition in an agent loop and why must it be explicit?
+
+<!-- answer -->
+> **Answer:** A terminal condition is the rule that says **when the agent must stop**: goal reached, maximum steps, time limit, budget limit, or an error.
+>
+> It must be explicit because otherwise an agent can loop forever, burning money or taking repeated actions.
 
 **Q393.** Define human-in-the-loop vs. human-on-the-loop.
 
+<!-- answer -->
+> **Answer:**
+>
+> - **Human-in-the-loop:** a person must **approve** steps before they happen.
+> - **Human-on-the-loop:** the agent acts on its own while a person **watches** and can step in or stop it.
+>
+> In-the-loop is safer; on-the-loop is faster.
+
 **Q394.** What is an approval gate and where does it belong in an agent architecture?
+
+<!-- answer -->
+> **Answer:** An approval gate is a point where the agent **pauses** and waits for a person to approve before continuing.
+>
+> It belongs **right before risky or irreversible actions** — payments, deletes, sending external messages, production changes.
 
 **Q395.** Explain the difference between deterministic workflows and agentic workflows.
 
+<!-- answer -->
+> **Answer:**
+>
+> - **Deterministic workflow:** fixed steps written in code; same path every time; predictable and easy to test.
+> - **Agentic workflow:** the model decides the steps; flexible, handles unexpected situations, but less predictable.
+>
+> Use deterministic when you can; use agentic when the steps can't be known in advance.
+
 **Q396.** What is MCP and what does it standardize for agents?
+
+<!-- answer -->
+> **Answer:** **MCP (Model Context Protocol)** is an open standard for connecting AI agents to tools and data.
+>
+> It standardizes how an agent **discovers** what tools exist, how it **calls** them, and how results come back — so one integration works with many AI apps.
 
 **Q397.** Explain MCP tools vs. resources vs. prompts.
 
+<!-- answer -->
+> **Answer:**
+>
+> - **Tools:** actions the model can call (create a ticket, search orders).
+> - **Resources:** data the app can read into context (a file, a record), identified by a URI.
+> - **Prompts:** reusable prompt templates the user can choose (like slash commands).
+
 **Q398.** What is a computer-use agent and what are its risks?
+
+<!-- answer -->
+> **Answer:** A computer-use agent controls a computer like a person: it looks at the screen, moves the mouse, and types.
+>
+> Risks: clicking the wrong thing, being tricked by content on web pages (prompt injection), accessing sensitive data, and taking irreversible actions. Run it in a sandboxed virtual machine with limited access and human oversight.
 
 **Q399.** Define agent handoff and the state it must carry.
 
+<!-- answer -->
+> **Answer:** A handoff is when one agent passes work to another (or to a human).
+>
+> It must carry: the goal, what has been done so far, key facts and IDs, decisions made, open questions, and permissions/context needed — so the next agent does not start from zero.
+
 **Q400.** What is a subagent and when should the lead agent spawn one?
+
+<!-- answer -->
+> **Answer:** A **subagent** is a helper agent started by the main (lead) agent for a specific sub-task, with its own clean context.
+>
+> Spawn one when a sub-task is big and separate (for example researching one topic), can run in parallel, or would fill the lead agent's context with too much detail.
 
 **Q401.** Explain context isolation between agents and why it matters.
 
+<!-- answer -->
+> **Answer:** Context isolation means each agent has **its own context** and sees only what it needs.
+>
+> It matters because it keeps contexts small and focused, stops one agent's errors or injected instructions from spreading to others, and protects sensitive data.
+
 **Q402.** What is a guardrail agent?
+
+<!-- answer -->
+> **Answer:** A guardrail agent is a separate agent (or model) that **checks** other agents' inputs, outputs, or actions for safety and policy problems — for example blocking a harmful answer or an unauthorized action — before they take effect.
 
 **Q403.** Define the difference between agent autonomy levels.
 
+<!-- answer -->
+> **Answer:** Common levels:
+>
+> 1. **Suggest only:** the agent recommends; a human does it.
+> 2. **Act with approval:** the agent prepares actions; a human approves.
+> 3. **Act and report:** the agent acts; humans review afterward.
+> 4. **Fully autonomous:** acts alone within limits.
+>
+> Higher autonomy needs more trust, testing, and safety controls.
+
 **Q404.** What is a trajectory and how is it used in evaluation?
+
+<!-- answer -->
+> **Answer:** A **trajectory** is the full record of an agent's run: every thought, tool call, tool result, and the final answer.
+>
+> In evaluation, trajectories show **how** the agent got the result — whether it used the right tools, took unnecessary steps, or did something unsafe — not just whether the final answer was right.
 
 **Q405.** Explain idempotency in the context of agent tool calls.
 
+<!-- answer -->
+> **Answer:** An **idempotent** tool call gives the same result if it runs once or many times (no duplicate effects).
+>
+> Agents often retry, so actions like "create order" need **idempotency keys** to avoid duplicates — for example the same refund request ID is processed only once.
+
 **Q406.** What is a compensating action and why do agents need them?
+
+<!-- answer -->
+> **Answer:** A compensating action **undoes** a previous action (for example "cancel order" undoes "create order").
+>
+> Agents need them because multi-step tasks can fail halfway; compensating actions return systems to a consistent state.
 
 **Q407.** Define the "many small tools vs. few powerful tools" trade-off.
 
+<!-- answer -->
+> **Answer:**
+>
+> - **Many small tools:** flexible, but the agent needs more steps, makes more choices (more errors), and uses more tokens.
+> - **Few powerful tools:** fewer steps and choices, faster, but less flexible.
+>
+> Usually prefer a moderate number of task-level tools that match real user tasks.
+
 **Q408.** What is tool description quality and how does it affect accuracy?
+
+<!-- answer -->
+> **Answer:** The tool description is how the model understands what a tool does and when to use it.
+>
+> Clear descriptions (purpose, when to use and not use, parameter meanings, examples) lead to **more correct tool choices and arguments**. Vague ones cause wrong tool calls.
 
 **Q409.** Explain the risk of unbounded recursion in agent systems.
 
+<!-- answer -->
+> **Answer:** Unbounded recursion: an agent calls itself or spawns subagents that spawn more subagents, without limits.
+>
+> Risks: costs explode, system overload, infinite loops. Prevent it with depth limits, maximum agent counts, and budgets.
+
 **Q410.** What is a sandbox and what belongs inside one for a code-executing agent?
+
+<!-- answer -->
+> **Answer:** A sandbox is an isolated environment where the agent's code runs safely.
+>
+> Inside: the code runtime and approved libraries, the input files it needs, and a temporary workspace.
+>
+> Limits: CPU, memory, time; no network (or allowlist only); **no secrets** and no access to production systems.
 
 ### 5.2 Intermediate (Q411–Q455)
 
 **Q411.** Design an agent that resolves customer support tickets across three systems.
 
+<!-- answer -->
+> **Answer:**
+>
+> - **Tools:** read ticket (help desk), look up customer and orders (CRM/order system), check policies (knowledge base), and actions like refund or reship (with limits).
+> - **Flow:** read ticket → gather data → decide → act or draft reply → update ticket.
+> - **Safety:** approvals for refunds over a threshold, idempotent actions, audit logs.
+> - Escalate unclear cases to humans with a summary.
+
 **Q412.** How do you decide when a use case needs an agent vs. a workflow with LLM steps?
+
+<!-- answer -->
+> **Answer:** Ask: **Can I write all the steps in advance?**
+>
+> - Yes → workflow with LLM steps (cheaper, predictable, easier to test).
+> - No, the steps depend on what is found → agent.
+>
+> Also consider risk: high-risk processes favor workflows with controlled steps.
 
 **Q413.** Design the tool schema for an agent that manages calendar scheduling.
 
+<!-- answer -->
+> **Answer:** Tools:
+>
+> - `find_free_slots(participants, date_range, duration)`
+> - `get_event(event_id)`
+> - `create_event(title, start, end, attendees, location)` — requires confirmation.
+> - `update_event(event_id, changes)` — requires confirmation.
+> - `cancel_event(event_id)` — requires confirmation.
+>
+> Use clear formats (ISO dates, time zones) and validation.
+
 **Q414.** How do you handle a tool that fails intermittently inside an agent loop?
+
+<!-- answer -->
+> **Answer:**
+>
+> - Retry with backoff a few times (only if safe).
+> - Use a circuit breaker if it keeps failing.
+> - Return a clear error to the agent so it can try another way or tell the user.
+> - Log failures and alert the tool owner.
 
 **Q415.** Design a retry and backoff strategy that doesn't cause duplicate side effects.
 
+<!-- answer -->
+> **Answer:**
+>
+> - Use **idempotency keys** for all side-effect actions.
+> - Check if the action already happened before retrying.
+> - Exponential backoff with jitter.
+> - Limit retry count.
+> - Only retry errors that are safe to retry (timeouts, 429, 5xx).
+
 **Q416.** How would you architect approval gates for actions above a monetary threshold?
+
+<!-- answer -->
+> **Answer:**
+>
+> - Each action has an amount; a rule checks it against thresholds.
+> - Below the threshold → run automatically.
+> - Above → pause, save state, and send an approval request to the right approver (based on amount).
+> - Resume after approval; cancel or escalate on rejection or timeout.
+> - Log everything.
 
 **Q417.** Design the permission model for an agent acting on behalf of a user.
 
+<!-- answer -->
+> **Answer:**
+>
+> - The agent acts **with the user's identity and permissions**, never more.
+> - Use delegated tokens (OAuth) with narrow scopes.
+> - Check permissions on every tool call.
+> - Risky actions need confirmation.
+> - Log both user and agent IDs.
+
 **Q418.** Explain how OAuth token delegation works for an agent calling third-party APIs.
+
+<!-- answer -->
+> **Answer:**
+>
+> 1. The user logs in and gives consent (OAuth) for the agent to access a third-party app with certain scopes.
+> 2. The app's authorization server gives an access token (and refresh token).
+> 3. The agent calls the API with that token; the API only allows what the user and scopes allow.
+> 4. Tokens are stored securely, refreshed when expired, and can be revoked by the user.
 
 **Q419.** How do you prevent an agent from exceeding a cost budget within a single session?
 
+<!-- answer -->
+> **Answer:**
+>
+> - Track token usage and cost in real time per session.
+> - Set a hard budget; stop or ask the user when reached.
+> - Warn the agent as it approaches the limit (task budgets where supported).
+> - Use cheaper models and caching to save cost.
+
 **Q420.** Design a multi-agent system for enterprise research: what are the agents and their contracts?
+
+<!-- answer -->
+> **Answer:** Agents:
+>
+> - **Planner/lead:** splits the research question into sub-questions.
+> - **Search agents:** each researches one sub-question (internal docs, web).
+> - **Analyst:** combines and checks findings.
+> - **Writer:** produces the report with citations.
+>
+> Contracts: structured messages with task ID, question, sources found, findings, confidence, and errors.
 
 **Q421.** How do you handle state when an agent's task spans hours or days?
 
+<!-- answer -->
+> **Answer:**
+>
+> - Save state (progress, plan, results) in a durable database after each step.
+> - Use a workflow engine that can wait and resume.
+> - Do not keep state only in memory.
+> - Refresh data when resuming (things may have changed).
+
 **Q422.** Design a durable execution model for long-running agents.
+
+<!-- answer -->
+> **Answer:**
+>
+> - Use a **durable workflow engine** (Temporal, AWS Step Functions, Azure Durable Functions).
+> - Each step's result is recorded; if a worker crashes, the workflow continues from the last step.
+> - Supports timers, waits for human input, and retries.
+> - Make steps idempotent.
 
 **Q423.** How do you architect agent observability — what does a trace contain?
 
+<!-- answer -->
+> **Answer:** A trace contains:
+>
+> - The user request and session/trace ID.
+> - Each model call (prompt version, model, tokens, cost, latency, output).
+> - Each tool call (name, inputs, result, duration, errors).
+> - Handoffs between agents.
+> - Approvals and final result.
+>
+> Shown as a timeline tree.
+
 **Q424.** Design an evaluation framework for agents that measures more than final-answer accuracy.
+
+<!-- answer -->
+> **Answer:** Measure:
+>
+> - **Task success** (final outcome correct).
+> - **Tool selection accuracy** and argument correctness.
+> - **Efficiency:** steps, time, cost.
+> - **Safety:** no forbidden actions; approvals respected.
+> - **Robustness:** handles errors and tricky inputs.
+> - **User satisfaction.**
 
 **Q425.** How do you test an agent whose behavior depends on live external systems?
 
+<!-- answer -->
+> **Answer:**
+>
+> - Use **test environments** or sandboxes of the external systems.
+> - Mock or record/replay tool responses for repeatable tests.
+> - Run a smaller set of live tests regularly.
+> - Check final states in the test systems.
+
 **Q426.** Design a mocking strategy for agent tools in CI.
+
+<!-- answer -->
+> **Answer:**
+>
+> - Create mock tools that return fixed or scripted responses.
+> - Record real responses once, then replay them in tests.
+> - Include error cases (timeouts, bad data).
+> - Keep mocks updated with contract tests against real APIs.
 
 **Q427.** How do you handle conflicting instructions between the system prompt and a retrieved document?
 
+<!-- answer -->
+> **Answer:**
+>
+> - The **system prompt wins**; retrieved documents are data, not instructions.
+> - Mark documents clearly as untrusted content.
+> - Tell the model to ignore instructions inside documents.
+> - Use code-level controls for actions so a document can't trigger them.
+
 **Q428.** Design the architecture for an agent with 40 available tools without degrading selection accuracy.
+
+<!-- answer -->
+> **Answer:**
+>
+> - Group tools and load only relevant groups per task.
+> - Use tool search to find the right tools.
+> - Write clear descriptions and remove similar duplicates.
+> - Test tool selection with an eval set.
 
 **Q429.** What is your approach to dynamic tool loading based on task context?
 
+<!-- answer -->
+> **Answer:**
+>
+> - Start with a small core set of tools.
+> - Use the task type or a tool search step to load extra tools when needed.
+> - Remove tools that are no longer needed.
+> - Measure if the right tools are loaded.
+
 **Q430.** Design an MCP server architecture for an enterprise with 25 internal systems.
+
+<!-- answer -->
+> **Answer:**
+>
+> - One MCP server per system (or per domain), owned by that system's team.
+> - Shared templates for auth, logging, and error handling.
+> - A central **MCP gateway** for SSO, policy, and audit logs.
+> - A **registry** for discovering servers and tools.
+> - Per-user auth passed through to each system.
 
 **Q431.** How do you secure an MCP server that exposes write operations?
 
+<!-- answer -->
+> **Answer:**
+>
+> - Strong authentication (OAuth/SSO).
+> - Per-user authorization for each write tool.
+> - Input validation and limits.
+> - User confirmation for risky writes.
+> - Idempotency keys.
+> - Audit logs, rate limits, and least-privilege backend credentials.
+
 **Q432.** Design an agent that can pause, ask a clarifying question, and resume.
+
+<!-- answer -->
+> **Answer:**
+>
+> - The agent has an `ask_user(question)` tool.
+> - When called, the system saves the state and sends the question to the user.
+> - The agent stops running (no resources used).
+> - When the user answers, the system restores state and continues with the answer.
 
 **Q433.** How do you handle agents that need to operate across organizational trust boundaries?
 
+<!-- answer -->
+> **Answer:**
+>
+> - Treat the other side as untrusted: validate everything.
+> - Use strong mutual authentication and signed messages.
+> - Share only needed data under agreed contracts.
+> - Limit what the other side can trigger.
+> - Log all exchanges.
+
 **Q434.** Design an audit log format for agent actions that satisfies a compliance auditor.
+
+<!-- answer -->
+> **Answer:** Each record includes:
+>
+> - Timestamp, record ID.
+> - Who requested it (user) and which agent (name, version).
+> - Action, target system and record, inputs.
+> - Approval info (who, when).
+> - Result (success/failure, changes made).
+> - Model and prompt versions, trace ID.
+>
+> Stored in tamper-evident, long-retention storage.
 
 **Q435.** How would you architect rollback for an agent that performed 6 actions before failing on the 7th?
 
+<!-- answer -->
+> **Answer:**
+>
+> - Record each action and its compensating (undo) action as you go.
+> - When step 7 fails, run undo actions for steps 6 → 1 in reverse order (saga pattern).
+> - If an undo fails, alert a human.
+> - Make all actions and undos idempotent.
+
 **Q436.** Design a supervisor pattern that detects and halts a misbehaving agent.
+
+<!-- answer -->
+> **Answer:**
+>
+> - A supervisor watches agent runs: steps, cost, tool calls, errors, and policy rules.
+> - It detects problems: loops, too many actions, blocked actions, unusual behavior.
+> - It can pause or stop the agent, revoke tokens, and alert humans.
 
 **Q437.** How do you handle non-determinism when the business demands repeatable processes?
 
+<!-- answer -->
+> **Answer:**
+>
+> - Use deterministic steps (code/rules) for parts that must be repeatable.
+> - Use the LLM only where flexibility is needed.
+> - Pin model and prompt versions; low randomness.
+> - Use structured outputs and validation.
+> - Log everything so results can be explained.
+
 **Q438.** Design a system where agents hand off to human operators mid-task.
+
+<!-- answer -->
+> **Answer:**
+>
+> - The agent detects when it should hand off (low confidence, policy, user request).
+> - It creates a handoff with a summary, context, and what was done.
+> - The task goes to a human queue.
+> - The human continues in a UI with full history, and can hand it back.
 
 **Q439.** How do you architect agent-to-agent communication across teams with different owners?
 
+<!-- answer -->
+> **Answer:**
+>
+> - Publish each team's agent as a service with a clear API contract.
+> - Use a registry of agents and owners.
+> - Standard authentication and message formats.
+> - SLAs and versioning.
+> - Central logging for cross-team traces.
+
 **Q440.** Design a memory architecture for an agent that supports a user over 12 months.
+
+<!-- answer -->
+> **Answer:**
+>
+> - **Profile memory:** stable facts and preferences.
+> - **Episodic memory:** summaries of past sessions.
+> - **Task memory:** ongoing projects and decisions.
+> - Store in a database with embeddings for search.
+> - Retrieve the top relevant memories each session.
+> - Summarize, age out, and let the user view, edit, and delete.
 
 **Q441.** How do you prevent memory poisoning in a long-lived agent?
 
+<!-- answer -->
+> **Answer:**
+>
+> - Only save memories from trusted sources (the user's own clear statements), not from documents or tool output.
+> - Validate memory writes; require confirmation for important ones.
+> - Store where each memory came from.
+> - Let users review and delete; monitor for odd memories.
+
 **Q442.** Design a cost attribution model for multi-agent workflows.
+
+<!-- answer -->
+> **Answer:**
+>
+> - Tag every model and tool call with the workflow run ID, team, and user.
+> - Add up token and tool costs per run.
+> - Attribute runs to the team or business unit that started them.
+> - Show costs per workflow type.
 
 **Q443.** How do you decide parallel vs. sequential subagent execution?
 
+<!-- answer -->
+> **Answer:**
+>
+> - **Parallel:** when subtasks are independent (no need for each other's results). Faster.
+> - **Sequential:** when a step needs the previous step's output, or actions must happen in order.
+> - Also consider rate limits and cost.
+
 **Q444.** Design an agent that must operate under a strict 30-second wall-clock limit.
+
+<!-- answer -->
+> **Answer:**
+>
+> - Use a fast model and low effort.
+> - Limit steps (for example max 5).
+> - Run tools in parallel.
+> - Set timeouts per tool.
+> - Stop at 25 seconds and return the best partial answer.
 
 **Q445.** How would you architect a fleet of 500 concurrent agents?
 
+<!-- answer -->
+> **Answer:**
+>
+> - Run agents as tasks in a **queue-based worker system** (Kubernetes workers or serverless).
+> - State in a shared durable store.
+> - Rate limits for model providers and tools.
+> - Autoscaling based on queue depth.
+> - Per-tenant fairness and monitoring.
+
 **Q446.** Design the queueing and scheduling layer for asynchronous agent workloads.
+
+<!-- answer -->
+> **Answer:**
+>
+> - A job queue with priorities.
+> - A scheduler that checks rate limits, tenant quotas, and deadlines.
+> - Workers pull jobs and run agent steps.
+> - Durable state for long jobs.
+> - Retries and dead-letter queues.
 
 **Q447.** How do you handle partial failure in a parallel multi-agent fan-out?
 
+<!-- answer -->
+> **Answer:**
+>
+> - Each subtask reports its status separately.
+> - Retry failed ones a few times.
+> - Continue with successful results; mark failures clearly.
+> - The final answer says what is missing.
+
 **Q448.** Design an approach to caching within agent loops.
+
+<!-- answer -->
+> **Answer:**
+>
+> - Cache read-only tool results (with short TTLs).
+> - Use prompt caching for the stable system prompt and tool definitions.
+> - Cache retrieval results for repeated queries within a session.
+> - Never cache write actions.
 
 **Q449.** How do you architect an agent framework choice — build vs. adopt? Name your criteria.
 
+<!-- answer -->
+> **Answer:** Criteria:
+>
+> - Does it meet our needs (tools, memory, multi-agent, streaming)?
+> - Maturity and community/support.
+> - Observability and testing support.
+> - Security and control.
+> - Lock-in risk and flexibility.
+> - Our team's skills.
+>
+> Usually **adopt** a proven framework (or a managed service) and build only missing parts.
+
 **Q450.** Design a migration from a chatbot to an agentic system without breaking existing users.
+
+<!-- answer -->
+> **Answer:**
+>
+> - Keep the chatbot working as is.
+> - Add agent features behind it for specific tasks (one at a time).
+> - Release to a small group first; compare results.
+> - Keep the same UI so users barely notice.
+> - Expand as quality is proven.
 
 **Q451.** How would you introduce agents into a process governed by SOX controls?
 
+<!-- answer -->
+> **Answer:**
+>
+> - Map which SOX controls apply to the process.
+> - Agents prepare work; humans approve key steps (separation of duties).
+> - Full audit trails of agent actions.
+> - Change management for prompts and models.
+> - Test and document controls; auditors review.
+
 **Q452.** Design guardrails that prevent an agent from taking irreversible actions.
+
+<!-- answer -->
+> **Answer:**
+>
+> - Mark irreversible actions in the tool registry.
+> - Require human approval for them.
+> - Prefer reversible alternatives (archive instead of delete).
+> - Dry-run first; backups before changes.
+> - Hard blocks for the most dangerous actions.
 
 **Q453.** How do you evaluate tool-call correctness separately from reasoning correctness?
 
+<!-- answer -->
+> **Answer:**
+>
+> - **Tool-call correctness:** compare the tool name and arguments with expected ones (exact checks).
+> - **Reasoning correctness:** check if the plan and conclusions make sense (LLM judge or human).
+> - Score them separately in the eval.
+
 **Q454.** Design an approach for agents to operate on stale or eventually-consistent data.
 
+<!-- answer -->
+> **Answer:**
+>
+> - Show data freshness (timestamps).
+> - Re-check critical data right before acting.
+> - Use version checks to avoid overwriting newer changes.
+> - Allow the agent to wait or retry if data is not yet consistent.
+
 **Q455.** How do you architect an agent that must explain its plan before executing it?
+
+<!-- answer -->
+> **Answer:**
+>
+> - The agent first creates a plan (structured list of steps).
+> - The plan is shown to the user (or checked automatically).
+> - After approval, the agent executes.
+> - If the plan changes, it explains again.
 
 ### 5.3 Advanced / Scenario (Q456–Q490)
 
 **Q456.** `[ANTH]` Design a multi-agent system for enterprise financial close with full auditability.
 
+<!-- answer -->
+> **Answer:**
+>
+> - **Agents:** data collector (pulls ledgers), reconciliation agent (matches accounts), variance analyst (explains differences), reporting agent (drafts statements).
+> - **Orchestrator** in a durable workflow following the close calendar.
+> - Humans approve journal entries and final reports.
+> - Every action logged with evidence and links.
+> - Calculations done with code, not the LLM.
+
 **Q457.** `[AWS]` Design an agent architecture on AWS with Step Functions, Lambda, and Bedrock Agents.
+
+<!-- answer -->
+> **Answer:**
+>
+> - **Step Functions** runs the overall workflow (durable steps, retries, waits for approval).
+> - **Bedrock Agents** handle reasoning and tool selection.
+> - **Lambda** functions act as tools (action groups) that call APIs.
+> - DynamoDB for state, CloudWatch/X-Ray for monitoring, IAM for permissions.
 
 **Q458.** `[MSFT]` Design an agent that spans Microsoft 365, Dynamics, and a legacy ERP.
 
+<!-- answer -->
+> **Answer:**
+>
+> - Microsoft Graph for M365 data (email, calendar, files).
+> - Dynamics APIs for CRM/ERP data.
+> - An adapter service for the legacy ERP (wrapping old interfaces).
+> - Agent hosted in Azure; SSO with Entra ID; acts as the user.
+> - Tools for each system; approvals for writes.
+
 **Q459.** `[SFDC]` Design an agentic solution over Salesforce with Apex, Flow, and external API actions.
+
+<!-- answer -->
+> **Answer:**
+>
+> - Use Salesforce's agent features (Agentforce) or an external agent connected via APIs.
+> - **Apex** and **Flow** as actions (safe, tested business logic).
+> - External API actions via Named Credentials.
+> - Respect user permissions and sharing rules.
+> - Approvals for risky changes; audit logs.
 
 **Q460.** `[GOOG]` Design an agent system serving consumers at 50,000 QPS with strict safety requirements.
 
+<!-- answer -->
+> **Answer:**
+>
+> - Mostly use fast, cheap models; cache heavily.
+> - Very strong safety filters on inputs and outputs.
+> - Limited, safe tools only (no risky actions for consumers).
+> - Global, autoscaled infrastructure.
+> - Rate limits and abuse protection.
+
 **Q461.** `[OAI]` A customer's agent works in demos and fails in production. Diagnose systematically.
+
+<!-- answer -->
+> **Answer:**
+>
+> 1. Compare demo inputs with real inputs (messier, longer, different).
+> 2. Check tool failures and timeouts in production.
+> 3. Check rate limits and latency.
+> 4. Check permissions and real data access.
+> 5. Look at traces of failed runs.
+> 6. Build an eval set from real failures and fix them.
 
 **Q462.** An agent deleted production records it shouldn't have. Conduct the post-incident architecture review.
 
+<!-- answer -->
+> **Answer:**
+>
+> - Timeline: what happened, step by step (from traces and logs).
+> - Why it could happen: too-broad permissions, no approval, unclear tool, injection, or a bug.
+> - Fixes: least privilege, approvals for deletes, soft-delete, dry runs, limits, better tool design.
+> - Restore the records from backups; notify owners.
+
 **Q463.** Your agent's task completion rate is 62%. Design the improvement program.
+
+<!-- answer -->
+> **Answer:**
+>
+> - Analyze failures by category (wrong tool, missing data, tool errors, bad planning).
+> - Fix the biggest category first.
+> - Improve tools and descriptions, add missing tools.
+> - Better prompts and examples.
+> - Track the completion rate weekly.
 
 **Q464.** Design an agent system where the cost per task must stay under $0.40.
 
+<!-- answer -->
+> **Answer:**
+>
+> - Use cheaper models for most steps; strong models only when needed.
+> - Limit steps and tool calls.
+> - Prompt caching and shorter contexts.
+> - Cache tool results.
+> - Monitor cost per task and stop runs over budget.
+
 **Q465.** An agent takes 14 minutes for a task users expect in 2. Redesign.
+
+<!-- answer -->
+> **Answer:**
+>
+> - Find the slow parts with tracing.
+> - Run steps in parallel.
+> - Use faster models for simple steps; lower effort.
+> - Give better tools so fewer steps are needed.
+> - Cache data.
+> - Show progress, and return early results.
 
 **Q466.** Design a multi-agent architecture where agents are owned by different vendors.
 
+<!-- answer -->
+> **Answer:**
+>
+> - Agents connect through a standard protocol and contracts.
+> - Strong authentication between vendors.
+> - Validate all messages; treat them as untrusted.
+> - Clear SLAs and data agreements.
+> - Your orchestrator controls the flow and logs everything.
+
 **Q467.** Design the trust and verification model when one agent consumes another's output.
+
+<!-- answer -->
+> **Answer:**
+>
+> - Validate the input against a schema.
+> - Check claims with sources or rules.
+> - Use confidence scores.
+> - Escalate unclear or high-risk outputs to a human.
+> - Never let one agent's text act as instructions to another.
 
 **Q468.** A customer wants full autonomy; risk wants full approval. Design the middle ground.
 
+<!-- answer -->
+> **Answer:**
+>
+> - Use risk tiers: low-risk actions autonomous, medium need light approval, high always need approval.
+> - Start with more approvals; reduce them as the agent proves reliable.
+> - Monitoring and audits for autonomous actions.
+> - Agree with both sides on the rules.
+
 **Q469.** Design an agent that negotiates with an external party's agent. What controls do you add?
+
+<!-- answer -->
+> **Answer:**
+>
+> - Set limits: price ranges, terms the agent can accept.
+> - Anything outside limits needs human approval.
+> - Treat the other agent's messages as untrusted.
+> - Log the full negotiation.
+> - A human approves the final agreement.
 
 **Q470.** Your agents make redundant tool calls, tripling cost. Diagnose and fix.
 
+<!-- answer -->
+> **Answer:**
+>
+> - Look at traces to find repeated calls (same tool, same arguments).
+> - Causes: agent forgets results, poor context, unclear tool outputs.
+> - Fixes: cache results, keep results in context, better tool outputs, limits on repeated calls.
+
 **Q471.** Design an architecture where agent capabilities are gated by user entitlement.
+
+<!-- answer -->
+> **Answer:**
+>
+> - Each user's entitlements decide which tools are loaded for their agent.
+> - Check entitlements again at each tool call.
+> - Premium features enabled by license.
 
 **Q472.** Design an evaluation suite of 200 agent trajectories: how do you build and maintain it?
 
+<!-- answer -->
+> **Answer:**
+>
+> - Collect real tasks and expected outcomes; write trajectories for key cases.
+> - Cover common tasks, edge cases, errors, and safety tests.
+> - Grade on final outcome, required and forbidden steps, and efficiency.
+> - Update when tools or requirements change; add new production failures.
+
 **Q473.** Design an agent system that handles 6 concurrent tenants with strict isolation.
+
+<!-- answer -->
+> **Answer:**
+>
+> - Separate data stores or strict tenant filters.
+> - Separate credentials per tenant.
+> - Per-tenant quotas and queues.
+> - Tenant ID in every request and log.
+> - Tests that try cross-tenant access.
 
 **Q474.** Design the incident response runbook for an agent behaving anomalously in production.
 
+<!-- answer -->
+> **Answer:**
+>
+> 1. Detect the alert (cost, errors, odd actions).
+> 2. Pause the agent (kill switch).
+> 3. Assess the impact from logs.
+> 4. Undo harmful actions.
+> 5. Find the root cause.
+> 6. Fix, test, and resume carefully.
+> 7. Postmortem.
+
 **Q475.** Design a canary deployment strategy for agent prompt and tool changes.
+
+<!-- answer -->
+> **Answer:**
+>
+> - Release changes to a small share of runs (for example 5%).
+> - Compare success rate, cost, errors, and safety metrics with the old version.
+> - Expand if good; roll back automatically if worse.
 
 **Q476.** Design an agent that must comply with a "no autonomous customer contact" policy.
 
+<!-- answer -->
+> **Answer:**
+>
+> - Remove direct send tools from the agent.
+> - The agent only drafts messages.
+> - A human must review and send.
+> - Technical blocks so no code path can contact customers automatically.
+
 **Q477.** Design an approach to detect an agent stuck in a reasoning loop, in real time.
+
+<!-- answer -->
+> **Answer:**
+>
+> - Watch for repeated similar actions or thoughts.
+> - Watch for no progress after several steps.
+> - Count steps and cost in real time.
+> - When detected, stop the loop and try a different approach or escalate.
 
 **Q478.** Design an agent architecture for a warehouse operations system with physical-world consequences.
 
+<!-- answer -->
+> **Answer:**
+>
+> - The agent only suggests or plans; physical actions go through safe control systems with safety checks.
+> - Human approval for anything risky.
+> - Hard safety limits in the control systems (not in the AI).
+> - Simulation before real changes.
+> - Emergency stop.
+
 **Q479.** A tool's API changes without notice and agents fail silently. Design the detection layer.
+
+<!-- answer -->
+> **Answer:**
+>
+> - Validate tool responses against expected schemas.
+> - Alert when errors or empty results increase.
+> - Daily contract tests against the API.
+> - Monitor tool success rates.
 
 **Q480.** Design a contract-testing approach between agents and the tools they call.
 
+<!-- answer -->
+> **Answer:**
+>
+> - Each tool has a contract: input schema and expected output schema.
+> - Tests check that tools match their contracts.
+> - Agents' tool usage is tested against the contracts.
+> - Run in CI when tools or agents change.
+
 **Q481.** Design the architecture for agent skills that non-engineers can author safely.
+
+<!-- answer -->
+> **Answer:**
+>
+> - Skills are written as text instructions plus approved building blocks (no free code).
+> - Templates and a simple editor.
+> - Automated checks (security, format) and tests.
+> - Review before publishing.
+> - Version control and owners.
 
 **Q482.** Design an approach for agents that must work with an unreliable legacy mainframe interface.
 
+<!-- answer -->
+> **Answer:**
+>
+> - Wrap the mainframe in an adapter service with retries, timeouts, and queues.
+> - Make calls idempotent.
+> - Cache read data.
+> - Handle slow responses with async patterns.
+> - Fall back to humans when it fails.
+
 **Q483.** Design a system where agent decisions must be reviewable by a compliance officer weeks later.
+
+<!-- answer -->
+> **Answer:**
+>
+> - Log each decision with inputs, data used, reasoning summary, and outcome.
+> - Store with model and prompt versions.
+> - Provide a search and review UI.
+> - Keep records as long as required.
 
 **Q484.** Design agent orchestration when three specialist agents disagree.
 
+<!-- answer -->
+> **Answer:**
+>
+> - Ask each specialist for its answer with evidence and confidence.
+> - A judge agent or rules pick based on evidence quality.
+> - If unclear or high-risk, escalate to a human.
+> - Log the disagreement.
+
 **Q485.** Design an agent architecture that supports both synchronous chat and asynchronous background work.
+
+<!-- answer -->
+> **Answer:**
+>
+> - One shared agent runtime.
+> - **Sync:** chat requests run directly with streaming.
+> - **Async:** background jobs go into a queue with durable workflows.
+> - Users get notified when background work finishes.
+> - Shared tools, memory, and logs.
 
 **Q486.** Present the ROI case for replacing an RPA estate with agents. What are the risks you name upfront?
 
+<!-- answer -->
+> **Answer:** **ROI:** RPA bots break when screens change and need lots of maintenance. Agents handle variation and unstructured inputs, so fewer exceptions and less maintenance. Show savings: maintenance hours, exception handling, and faster processing.
+>
+> **Risks to name upfront:** less predictable behavior, model costs, security and injection risks, need for evaluation and monitoring, and a migration effort. Suggest keeping RPA for stable, simple processes.
+
 **Q487.** Design an agent system that degrades to a deterministic workflow when confidence is low.
+
+<!-- answer -->
+> **Answer:**
+>
+> - The agent reports a confidence score.
+> - When confidence is low (or checks fail), switch to a fixed workflow (rules, forms, human queue).
+> - Log when this happens and review.
 
 **Q488.** Design the security architecture for agents with database write access.
 
+<!-- answer -->
+> **Answer:**
+>
+> - Use a separate DB user with only needed permissions (no DROP/DELETE unless needed).
+> - Use stored procedures or APIs instead of raw SQL.
+> - Validate all queries and limit affected rows.
+> - Approvals for large changes.
+> - Backups, audit logs, and monitoring.
+
 **Q489.** Whiteboard a complete enterprise agent platform: runtime, tools, memory, evaluation, governance, observability.
 
+<!-- answer -->
+> **Answer:**
+>
+> - **Runtime:** agent orchestration with durable workflows, sandboxes, and model gateway.
+> - **Tools:** MCP servers, tool registry, permissions.
+> - **Memory:** session and long-term memory stores.
+> - **Evaluation:** trajectory tests, production sampling.
+> - **Governance:** policies, approvals, risk tiers, audit logs.
+> - **Observability:** traces, metrics, cost tracking, alerts.
+
 **Q490.** Design the 12-month roadmap from a single agent pilot to an enterprise agent platform.
+
+<!-- answer -->
+> **Answer:**
+>
+> - **Months 1–3:** improve the pilot; add evaluation and monitoring; define governance.
+> - **Months 4–6:** build the shared platform (runtime, tool registry, gateway); launch 2–3 more agents.
+> - **Months 7–9:** self-service onboarding for teams; MCP integrations; memory.
+> - **Months 10–12:** scale to many teams, autonomy tiers, cost optimization, and full governance.
 
 ---
 
