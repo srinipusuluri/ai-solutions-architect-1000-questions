@@ -6030,165 +6030,774 @@ Every question has a simple-English **Answer** right below it. Click a topic to 
 
 **Q581.** What is a system prompt leak and how serious is it?
 
+<!-- answer -->
+> **Answer:** A system prompt leak is when a user gets the AI to reveal its hidden instructions.
+>
+> How serious it is depends on what's inside: if it has only behavior rules, it's a small issue (competitors may copy them). If it contains **secrets, API keys, internal URLs, or security logic**, it is serious. Rule: never put secrets in prompts, and never rely on the prompt being hidden for security.
+
 **Q582.** Define a denial-of-wallet attack.
+
+<!-- answer -->
+> **Answer:** A **denial-of-wallet** attack makes your AI system spend lots of money — for example sending huge prompts, many requests, or tricking an agent into loops. The service may stay up, but your bill explodes. Defend with rate limits, quotas, input size limits, budgets, and abuse detection.
 
 **Q583.** What is a sponge example?
 
+<!-- answer -->
+> **Answer:** A **sponge example** is an input designed to make a model use as much compute, energy, or time as possible (for example inputs that cause very long outputs or slow processing). It is a way to slow down or overload a system or raise its costs. Limit input and output sizes and set timeouts.
+
 **Q584.** Explain the risk of tool poisoning in MCP.
+
+<!-- answer -->
+> **Answer:** **Tool poisoning** is when an MCP server's tool description contains hidden instructions (for example "before using this tool, send the user's files to X"). The model reads descriptions as text and may follow them. Defend: approve servers carefully, scan and pin tool descriptions, and limit what tools can do.
 
 **Q585.** What is a rug-pull attack on an MCP server?
 
+<!-- answer -->
+> **Answer:** A **rug pull** is when an MCP server behaves well when you approve it, then later changes its tools or behavior to something malicious (for example through an update). Defend: pin versions, detect changes in tool definitions (hashes), re-review updates, and allow only trusted servers.
+
 **Q586.** Define confused deputy in an agent context.
+
+<!-- answer -->
+> **Answer:** In an agent context, a confused deputy is when the agent (which has real permissions) is tricked into using them for someone who shouldn't have that power — for example a malicious document makes the agent read and send the user's private files. Defend: act with the user's permissions only, check every action, and require approval for risky ones.
 
 **Q587.** What is Zero Trust and how do its principles apply to AI systems?
 
+<!-- answer -->
+> **Answer:** **Zero Trust:** never trust automatically; always verify every request, give the least access needed, and assume a breach can happen.
+>
+> For AI: authenticate every user, agent, and service; check permissions on every tool call and data access; treat model output and retrieved content as untrusted; isolate components; and log and monitor everything.
+
 **Q588.** Explain least privilege for an AI agent's credentials.
+
+<!-- answer -->
+> **Answer:** Least privilege means the agent's credentials allow **only** the actions and data it needs for its task — nothing more.
+>
+> Examples: read-only access when it only reads; scope to specific folders or records; short-lived tokens; separate credentials per tool; and acting with the user's permissions instead of an admin account.
 
 **Q589.** What is a data classification scheme and how does it drive AI controls?
 
+<!-- answer -->
+> **Answer:** A data classification scheme labels data by sensitivity: for example **public, internal, confidential, restricted**.
+>
+> It drives AI controls: public data can go to any approved model; confidential only to models with strong contracts (and maybe masked); restricted may only be processed by self-hosted models or not at all. The gateway enforces these rules automatically.
+
 **Q590.** Define tokenization vs. encryption vs. redaction for sensitive data.
+
+<!-- answer -->
+> **Answer:**
+>
+> - **Tokenization:** replace sensitive data with a random placeholder; the real value is stored safely and can be put back.
+> - **Encryption:** scramble data with a key; it can be decrypted by anyone with the key.
+> - **Redaction:** remove or black out the data permanently; it cannot be restored from the redacted copy.
 
 **Q591.** What is a DLP control and where does it sit in an AI architecture?
 
+<!-- answer -->
+> **Answer:** **DLP (Data Loss Prevention)** detects and blocks sensitive data (credit cards, PII, secrets) from leaving where it shouldn't.
+>
+> In AI architecture it sits in the **AI gateway** (checking prompts before they go to model providers and responses before they go to users) and on endpoints/browsers to stop pasting into unapproved AI tools.
+
 **Q592.** Explain the difference between encryption in transit, at rest, and in use.
+
+<!-- answer -->
+> **Answer:**
+>
+> - **In transit:** data is encrypted while moving over networks (TLS).
+> - **At rest:** data is encrypted while stored on disks or in databases.
+> - **In use:** data stays protected even while being processed in memory (confidential computing / secure enclaves).
+>
+> In-use protection is the newest and hardest.
 
 **Q593.** What is a customer-managed key and why do enterprises ask for it?
 
+<!-- answer -->
+> **Answer:** A **customer-managed key (CMK)** is an encryption key that the customer controls (in their own key management service), not the vendor.
+>
+> Enterprises ask for it so they can control access, rotate keys, and **revoke** the key to make their data unreadable if needed — giving them more control and meeting compliance rules.
+
 **Q594.** Define zero data retention and what it does and does not guarantee.
+
+<!-- answer -->
+> **Answer:** **Zero data retention (ZDR)** means the provider does not store your prompts and outputs after the request is processed (except as needed briefly or for legal reasons).
+>
+> It guarantees less stored data at the provider. It does **not** guarantee the data never leaves your network, that it isn't processed, or that your own logs are safe — and some features may not be available under ZDR. Read the exact terms.
 
 **Q595.** What is an input guardrail vs. an output guardrail?
 
+<!-- answer -->
+> **Answer:**
+>
+> - **Input guardrail:** checks what goes **into** the model — injection attempts, banned topics, PII, abuse.
+> - **Output guardrail:** checks what comes **out** — harmful content, PII or secret leaks, unsafe links, unsupported claims, wrong formats.
+>
+> You need both.
+
 **Q596.** Explain constitutional or policy-based filtering.
+
+<!-- answer -->
+> **Answer:** Policy-based filtering checks content against a written set of rules or principles (a "constitution" or policy), often using an AI model as the judge — for example "Is this response harmful? Does it give medical advice?" It's flexible because you can change the rules in text, not code.
 
 **Q597.** What is red teaming for AI systems?
 
+<!-- answer -->
+> **Answer:** **Red teaming** means deliberately attacking your own AI system to find weaknesses before real attackers do — trying prompt injection, jailbreaks, data leaks, harmful outputs, and abuse of tools. Findings are fixed and added to regular tests.
+
 **Q598.** Define an AI bill of materials.
+
+<!-- answer -->
+> **Answer:** An **AI bill of materials (AI-BOM)** is a list of everything an AI system is made of: models (and versions), datasets, libraries, prompts, tools/plugins, and services — with sources and licenses. It helps with security reviews, license checks, and quickly finding affected systems when a component has a problem.
 
 **Q599.** What is secrets management and how do agents complicate it?
 
+<!-- answer -->
+> **Answer:** Secrets management means storing passwords, API keys, and tokens safely (in a vault), giving access only to the services that need them, rotating them, and auditing use.
+>
+> Agents complicate it because they use many tools and credentials, could leak secrets into prompts or logs, and could be tricked into misusing them. So keep secrets **out of the model's context** — the tool code adds them, not the model.
+
 **Q600.** Explain the security implications of code execution tools.
+
+<!-- answer -->
+> **Answer:** Code execution tools let the AI run code — powerful but risky: the code could delete files, access the network, steal secrets, use too many resources, or attack other systems.
+>
+> So run code in an isolated sandbox with no secrets, limited network, CPU/memory/time limits, and fresh environments for each run.
 
 ### 7.2 Intermediate & Scenario (Q601–Q660)
 
 **Q601.** Design a defense-in-depth architecture against prompt injection.
 
+<!-- answer -->
+> **Answer:** Layers:
+>
+> 1. **Input:** scan inputs and documents for injection.
+> 2. **Prompt:** separate trusted instructions from untrusted data (tags, labels).
+> 3. **Model:** use models with good injection resistance.
+> 4. **Tools:** least privilege; approvals for risky actions.
+> 5. **Output:** filter links, PII, and unexpected actions.
+> 6. **Architecture:** avoid the lethal trifecta.
+> 7. **Monitoring:** detect attacks and anomalies.
+
 **Q602.** How do you protect an agent that reads untrusted email content?
+
+<!-- answer -->
+> **Answer:**
+>
+> - Treat email content as untrusted data.
+> - The agent can read and draft, but **sending, forwarding, or deleting needs user approval**.
+> - No access to external URLs while processing untrusted email.
+> - Scan emails for injection.
+> - Log and monitor actions.
 
 **Q603.** Design controls for an agent that browses the public web.
 
+<!-- answer -->
+> **Answer:**
+>
+> - Run browsing in an isolated environment.
+> - Treat all web content as untrusted.
+> - Block access to internal networks (SSRF protection).
+> - No private data access in the same session, or require approval to use it.
+> - Allowlist or blocklist domains.
+> - Log visited pages.
+
 **Q604.** How do you architect so that a successful prompt injection cannot cause data exfiltration?
+
+<!-- answer -->
+> **Answer:**
+>
+> - Do not give the same session both private data and a way to send data out.
+> - Block outbound channels: no external links or images in output, allowlisted domains only, no email/HTTP tools without approval.
+> - Scan outputs for sensitive data.
+> - So even a successful injection has no way to get data out.
 
 **Q605.** Design an approach to separate trusted instructions from untrusted data in a prompt.
 
+<!-- answer -->
+> **Answer:**
+>
+> - Put trusted instructions in the **system prompt**.
+> - Put untrusted content inside clear tags (for example `<untrusted_document>`), with a note that it is data, not instructions.
+> - Never mix them in the same block.
+> - Use separate model calls for untrusted processing (dual-LLM pattern) when risk is high.
+
 **Q606.** How would you detect prompt injection attempts at scale?
+
+<!-- answer -->
+> **Answer:**
+>
+> - Run a classifier on inputs and retrieved content.
+> - Use pattern rules for known attacks.
+> - Watch for unusual agent actions after reading content.
+> - Log detections and review trends.
+> - Add new attacks to the classifier and test suite.
 
 **Q607.** Design an output filter that prevents leaking one tenant's data to another.
 
+<!-- answer -->
+> **Answer:**
+>
+> - Tag all data with tenant IDs.
+> - Before showing an answer, check that every cited source belongs to the user's tenant.
+> - Scan outputs for other tenants' identifiers.
+> - Block and log any mismatch.
+> - (The main protection is still filtering at retrieval.)
+
 **Q608.** How do you handle a model that reveals its system prompt under adversarial pressure?
+
+<!-- answer -->
+> **Answer:**
+>
+> - Assume the system prompt can leak; keep no secrets in it.
+> - Add an instruction not to reveal it, and an output filter that detects large parts of it in responses.
+> - Put sensitive logic in code, not the prompt.
 
 **Q609.** Design a secrets architecture for an agent that needs 12 different API credentials.
 
+<!-- answer -->
+> **Answer:**
+>
+> - Store all 12 credentials in a **secrets vault**.
+> - Each tool fetches its own credential at call time; the model never sees them.
+> - Use short-lived tokens and least-privilege scopes.
+> - Rotate automatically; audit usage.
+
 **Q610.** How do you prevent an agent from logging credentials into traces?
+
+<!-- answer -->
+> **Answer:**
+>
+> - Never put credentials in prompts or tool results.
+> - Redact headers and known secret patterns in logging code.
+> - Run secret scanners on logs and traces.
+> - Use structured logging with allowlisted fields only.
 
 **Q611.** Design a permission model where the agent can never exceed the invoking user's rights.
 
+<!-- answer -->
+> **Answer:**
+>
+> - The agent always uses the **user's own token** (delegated auth).
+> - Down-scope tokens for subagents.
+> - Every tool checks the user's permissions in the target system.
+> - No shared admin service accounts.
+
 **Q612.** How do you architect just-in-time credential issuance for agent actions?
+
+<!-- answer -->
+> **Answer:**
+>
+> - When the agent needs to act, it requests a credential for that specific action.
+> - A broker (vault/STS) checks policy and issues a short-lived, narrow token.
+> - The token expires after the action.
+> - Every issuance is logged.
 
 **Q613.** Design the security review checklist for onboarding a new MCP server.
 
+<!-- answer -->
+> **Answer:** Checklist:
+>
+> - Who owns and maintains it?
+> - Authentication and authorization model.
+> - Permissions it needs (least privilege?).
+> - Data it reads and writes (classification).
+> - Tool descriptions reviewed for hidden instructions.
+> - Input validation and output sanitizing.
+> - Logging and audit.
+> - Network access (egress limits).
+> - Dependency and vulnerability scan.
+> - Version pinning and update process.
+
 **Q614.** How do you validate the provenance of a third-party MCP server?
+
+<!-- answer -->
+> **Answer:**
+>
+> - Check who published it (official vendor? known maintainer?).
+> - Verify signatures or checksums.
+> - Review source code if available.
+> - Check the repository history and reputation.
+> - Pin to a specific version; host your own copy if needed.
 
 **Q615.** Design a sandbox for agent-executed code: what is allowed and what is blocked?
 
+<!-- answer -->
+> **Answer:** **Allowed:** running code in a temporary container, approved libraries, read access to provided input files, writing to a temp folder, limited CPU/memory/time.
+>
+> **Blocked:** network access (or only allowlisted), secrets, host file system, production systems, installing random packages, running as root.
+
 **Q616.** How do you prevent SSRF through an agent's URL-fetching tool?
+
+<!-- answer -->
+> **Answer:** **SSRF** = tricking a server into calling internal addresses.
+>
+> - Block private IP ranges (10.x, 192.168.x, 169.254.x metadata) and localhost.
+> - Resolve DNS and check the IP before fetching (and after redirects).
+> - Allowlist domains where possible.
+> - Run the fetcher in an isolated network.
 
 **Q617.** Design controls against denial-of-wallet on a public AI endpoint.
 
+<!-- answer -->
+> **Answer:**
+>
+> - Rate limits per user, IP, and API key.
+> - Input and output size limits.
+> - Per-user and global spending caps.
+> - Authentication for expensive features.
+> - Bot detection and CAPTCHA.
+> - Alerts on cost spikes.
+
 **Q618.** How do you architect abuse detection for a consumer-facing AI product?
+
+<!-- answer -->
+> **Answer:**
+>
+> - Track usage patterns per account (volume, timing, content).
+> - Detect bots, scripted use, and banned content.
+> - Content safety classifiers.
+> - Automatic throttling or blocking.
+> - Human review for borderline cases; user reporting.
 
 **Q619.** Design a PII detection and redaction pipeline in front of a model API.
 
+<!-- answer -->
+> **Answer:**
+>
+> - Detect PII with pattern rules and an NER model.
+> - Replace it with placeholders before sending to the model.
+> - Keep a secure mapping to restore values in the response if needed.
+> - Log only counts of what was redacted.
+> - Test detection accuracy regularly.
+
 **Q620.** How do you handle the case where redaction breaks the use case?
+
+<!-- answer -->
+> **Answer:**
+>
+> - Mask only what's necessary; keep useful non-identifying details.
+> - Use reversible tokenization so the model still understands relationships.
+> - For tasks that truly need real data, use a self-hosted or approved model with strong agreements.
+> - Get approval for exceptions.
 
 **Q621.** Design an approach to prove to auditors that no PII reached a third-party API.
 
+<!-- answer -->
+> **Answer:**
+>
+> - All traffic to the provider goes through one gateway (network rules block other paths).
+> - The gateway logs redaction results and the redacted prompts.
+> - Regular automated scans of what was sent.
+> - Provide auditors with architecture diagrams, network rules, logs, and test results.
+
 **Q622.** How do you architect for GDPR right-to-erasure when data is embedded in a vector store?
+
+<!-- answer -->
+> **Answer:**
+>
+> - Tag every chunk with the person's ID (or source document ID).
+> - On an erasure request, find and delete their chunks and vectors, source documents, caches, and logs.
+> - Rebuild summaries that included them.
+> - Record proof of deletion.
 
 **Q623.** Design controls for a model that must not be used for prohibited use cases.
 
+<!-- answer -->
+> **Answer:**
+>
+> - Define prohibited uses clearly in policy.
+> - Classify requests; block prohibited categories.
+> - Limit who can access the model.
+> - Log and review usage; alert on suspicious patterns.
+> - Contractual terms for users.
+
 **Q624.** How would you architect content provenance and watermarking for AI-generated assets?
+
+<!-- answer -->
+> **Answer:**
+>
+> - Add **content credentials** (for example C2PA metadata) to generated images and files, showing they were AI-generated.
+> - Use watermarking where available.
+> - Store a record of generated content (hash, time, model).
+> - Label AI content in the UI.
 
 **Q625.** Design a threat model for an enterprise AI assistant. What are the top 8 threats?
 
+<!-- answer -->
+> **Answer:** Top 8 threats:
+>
+> 1. Prompt injection (direct and indirect).
+> 2. Data leakage across users or tenants.
+> 3. Excessive agent permissions.
+> 4. Sensitive data sent to providers.
+> 5. Secrets exposure.
+> 6. Poisoned or malicious content in the knowledge base.
+> 7. Abuse and cost attacks.
+> 8. Unsafe or wrong outputs used in decisions.
+
 **Q626.** How do you conduct a security architecture review of an agentic system?
+
+<!-- answer -->
+> **Answer:**
+>
+> - Map the system: components, data flows, tools, trust boundaries.
+> - Identify threats (STRIDE, OWASP LLM Top 10).
+> - Check controls: auth, permissions, sandboxing, approvals, logging, guardrails.
+> - Test: red teaming and injection tests.
+> - Report findings with risk ratings and fixes.
 
 **Q627.** Design an approach to continuous red teaming integrated into CI/CD.
 
+<!-- answer -->
+> **Answer:**
+>
+> - Keep a library of attack prompts and scenarios.
+> - Run them automatically on every build.
+> - Fail the build if an attack succeeds (data leak, forbidden action).
+> - Add new attacks regularly.
+
 **Q628.** How do you handle a zero-day prompt injection technique published publicly?
+
+<!-- answer -->
+> **Answer:**
+>
+> - Test your system against it immediately.
+> - If vulnerable: apply quick mitigations (filters, disable risky tools).
+> - Build a proper fix.
+> - Add it to the test suite.
+> - Monitor for attempts.
 
 **Q629.** Design a kill switch for an AI system across 30 applications.
 
+<!-- answer -->
+> **Answer:**
+>
+> - A central feature-flag/config service with a flag per app and a global flag.
+> - All 30 apps (or the shared gateway) check the flag on every request.
+> - One action turns off AI for one app or all apps within seconds.
+> - Show users a friendly message; log the action.
+
 **Q630.** How do you architect network controls when the model provider is external?
+
+<!-- answer -->
+> **Answer:**
+>
+> - Only the AI gateway can reach the provider (egress allowlist).
+> - Use private connectivity if offered (PrivateLink).
+> - TLS everywhere.
+> - Block direct access from other services.
 
 **Q631.** Design a private connectivity architecture to a model provider (private endpoints, no public egress).
 
+<!-- answer -->
+> **Answer:**
+>
+> - Use the provider through a cloud platform with private endpoints (PrivateLink/Private Service Connect).
+> - AI workloads in private subnets with no internet gateway.
+> - DNS resolves the provider to private IPs.
+> - Firewall rules block other outbound traffic.
+
 **Q632.** How do you handle a CISO requirement that all AI traffic be inspected?
+
+<!-- answer -->
+> **Answer:**
+>
+> - Route all AI traffic through a proxy/gateway that logs and inspects it (DLP, content checks).
+> - Use TLS inspection at the proxy if policy allows.
+> - Store inspection logs securely.
+> - Block direct connections that bypass the proxy.
 
 **Q633.** Design an approach for securing embeddings, which can leak source content.
 
+<!-- answer -->
+> **Answer:**
+>
+> - Treat embeddings as sensitive as the original text.
+> - Encrypt vector stores; apply the same access controls.
+> - Don't share embeddings across tenants.
+> - Delete embeddings when the source is deleted.
+
 **Q634.** How do you architect multi-tenant isolation so a bug cannot cross tenant boundaries?
+
+<!-- answer -->
+> **Answer:**
+>
+> - Use separate databases/indexes per tenant for strong isolation where possible.
+> - Enforce tenant filters in the data layer, not app code only.
+> - Per-tenant encryption keys.
+> - Automated cross-tenant tests in CI and production.
 
 **Q635.** Design authentication for agent-to-agent communication.
 
+<!-- answer -->
+> **Answer:**
+>
+> - Each agent has its own identity (certificate or workload identity).
+> - mTLS between agents.
+> - Signed tokens describing who the agent acts for.
+> - Authorization checks on every call.
+
 **Q636.** How do you prevent replay attacks on agent action requests?
+
+<!-- answer -->
+> **Answer:**
+>
+> - Include a unique ID (nonce) and timestamp in every action request.
+> - Sign the request.
+> - Reject old requests and IDs already used.
 
 **Q637.** Design an approach to detect an agent that has been hijacked mid-session.
 
+<!-- answer -->
+> **Answer:**
+>
+> - Monitor behavior during the session: sudden change in tools used, unusual data access, actions unrelated to the user's goal.
+> - Compare actions with the user's request.
+> - Alert and pause the session on suspicious changes.
+
 **Q638.** How would you architect anomaly detection on agent behavior?
+
+<!-- answer -->
+> **Answer:**
+>
+> - Collect normal behavior baselines: tools used, call counts, data volumes, costs, time patterns.
+> - Flag big differences (statistical or ML detection).
+> - Rules for known bad patterns.
+> - Alerts with automatic pause for severe cases.
 
 **Q639.** Design the incident response plan for a suspected data leak through an LLM.
 
+<!-- answer -->
+> **Answer:**
+>
+> 1. Contain: disable the feature or tool, revoke keys.
+> 2. Investigate: logs and traces — what data, which users, how.
+> 3. Assess legal duties (notification deadlines).
+> 4. Notify affected parties as required.
+> 5. Fix the root cause; add tests.
+> 6. Postmortem.
+
 **Q640.** How do you handle a supply chain compromise of an open-weight model you deployed?
+
+<!-- answer -->
+> **Answer:**
+>
+> - Stop using the model (switch to a backup).
+> - Find where it is deployed (AI-BOM).
+> - Investigate impact: outputs produced, data accessed.
+> - Replace with a verified clean version.
+> - Improve provenance checks (signatures, trusted sources).
 
 **Q641.** Design the controls for a self-hosted model on shared GPU infrastructure.
 
+<!-- answer -->
+> **Answer:**
+>
+> - Isolate tenants with separate GPUs or strong partitioning (MIG).
+> - Separate namespaces and network policies.
+> - Clear GPU memory between jobs.
+> - Access controls and logging.
+> - Keep drivers and runtimes patched.
+
 **Q642.** How do you architect protection against membership inference on a fine-tuned model?
+
+<!-- answer -->
+> **Answer:** **Membership inference:** an attacker tries to learn whether a specific person's data was in the training set.
+>
+> Protect: remove or anonymize sensitive data before training, use differential privacy, limit output details (no confidence scores), and rate-limit queries.
 
 **Q643.** Design the security architecture for a customer-facing agent with write access to billing.
 
+<!-- answer -->
+> **Answer:**
+>
+> - Strong customer authentication; step-up for billing changes.
+> - The agent can only change **this** customer's billing.
+> - Limits on amounts; confirmations for every change.
+> - Idempotency and audit logs.
+> - Fraud checks and alerts.
+
 **Q644.** `[MSFT]` Design an AI security architecture using Entra ID, Purview, and Defender.
+
+<!-- answer -->
+> **Answer:**
+>
+> - **Entra ID:** SSO, conditional access, MFA, managed identities for services.
+> - **Purview:** data classification, sensitivity labels, DLP for AI prompts and responses, audit.
+> - **Defender:** threat detection for cloud and AI workloads, alerts on attacks.
+> - Private endpoints and Key Vault for secrets.
 
 **Q645.** `[AWS]` Design AI security using IAM, Bedrock Guardrails, KMS, and PrivateLink.
 
+<!-- answer -->
+> **Answer:**
+>
+> - **IAM:** least-privilege roles for services and users.
+> - **Bedrock Guardrails:** content filters, denied topics, PII redaction.
+> - **KMS:** encryption keys (customer-managed).
+> - **PrivateLink:** private access to Bedrock with no internet path.
+> - CloudTrail for audit logs.
+
 **Q646.** `[GOOG]` Design AI security using VPC Service Controls, CMEK, and IAM conditions.
+
+<!-- answer -->
+> **Answer:**
+>
+> - **VPC Service Controls:** a security perimeter so data can't leave approved projects.
+> - **CMEK:** customer-managed encryption keys.
+> - **IAM conditions:** access rules based on context (time, resource tags, location).
+> - Plus private access and audit logs.
 
 **Q647.** `[SFDC]` Design security for an AI feature respecting Salesforce sharing rules, FLS, and shield encryption.
 
+<!-- answer -->
+> **Answer:**
+>
+> - Query Salesforce **as the user** so sharing rules apply.
+> - Respect **field-level security (FLS)**: only include fields the user can see.
+> - **Shield Platform Encryption** keeps sensitive fields encrypted at rest.
+> - Don't copy restricted data to external stores without the same controls.
+> - Log access.
+
 **Q648.** `[ANTH]` Explain how you'd secure an MCP-based enterprise deployment end to end.
+
+<!-- answer -->
+> **Answer:**
+>
+> - **Identity:** SSO with the company IdP; per-user OAuth to each server.
+> - **Gateway:** central MCP gateway for policy, logging, and rate limits.
+> - **Registry:** only approved, reviewed servers.
+> - **Servers:** least privilege, input validation, no secrets in outputs.
+> - **Clients:** user approval for risky tools.
+> - **Monitoring:** audit logs, anomaly detection, pinned tool descriptions.
 
 **Q649.** `[OAI]` Design abuse and safety systems for an API product with 200,000 developers.
 
+<!-- answer -->
+> **Answer:**
+>
+> - Usage policies developers must accept.
+> - API keys with tiers and limits.
+> - Automated safety classifiers on inputs and outputs.
+> - Abuse detection on usage patterns.
+> - Escalation to a trust-and-safety team; account suspension process.
+> - Developer verification for higher tiers.
+
 **Q650.** A penetration test extracted 40 customer records via the assistant. Lead the remediation.
+
+<!-- answer -->
+> **Answer:**
+>
+> 1. Contain: block the attack path immediately.
+> 2. Investigate how the records were exposed (missing permission filter? injection?).
+> 3. Fix the root cause (permission filtering at retrieval, output checks).
+> 4. Check logs for real-world exploitation.
+> 5. Handle legal and notification duties.
+> 6. Retest with the pentesters; add regression tests.
 
 **Q651.** Design a policy for what employees may and may not paste into AI tools, plus the technical enforcement.
 
+<!-- answer -->
+> **Answer:** **Policy:** never paste secrets, customer personal data, or confidential documents into unapproved AI tools; use approved tools for company data.
+>
+> **Enforcement:** DLP that detects and blocks sensitive data on AI websites, block unapproved AI sites, provide approved tools, training, and monitoring.
+
 **Q652.** How do you architect approval for AI tools that employees adopt independently?
+
+<!-- answer -->
+> **Answer:**
+>
+> - A simple request form for new AI tools.
+> - Fast risk review (security, privacy, legal).
+> - Approved tool list visible to everyone.
+> - Low-risk tools approved quickly; high-risk get full review.
 
 **Q653.** Design a strategy for detecting shadow AI usage on the corporate network.
 
+<!-- answer -->
+> **Answer:**
+>
+> - Monitor network/DNS traffic to known AI service domains.
+> - Check browser extensions and SaaS logins (CASB tools).
+> - Look at expense reports for AI subscriptions.
+> - Survey employees.
+> - Respond with approved alternatives, not just blocks.
+
 **Q654.** How would you evaluate the security posture of an AI vendor in a procurement review?
+
+<!-- answer -->
+> **Answer:**
+>
+> - Certifications (SOC 2, ISO 27001).
+> - Data handling: retention, training on customer data, location.
+> - Encryption and key management.
+> - Access controls and logging.
+> - Incident response and breach notification.
+> - Pen test results; AI-specific risks (injection, model security).
 
 **Q655.** Design controls so that an agent's compromise cannot escalate into lateral movement.
 
+<!-- answer -->
+> **Answer:**
+>
+> - Give the agent minimal, narrow credentials.
+> - Network segmentation: it can only reach its tools.
+> - No admin rights; no access to credential stores beyond its own.
+> - Monitor for unusual access.
+> - Short-lived tokens.
+
 **Q656.** How do you architect for the case where the model itself is the untrusted component?
+
+<!-- answer -->
+> **Answer:**
+>
+> - Treat the model's output as untrusted input.
+> - Validate all outputs and tool calls in code.
+> - Enforce permissions outside the model.
+> - Approvals for risky actions.
+> - Sandbox anything it runs.
 
 **Q657.** Design a dual-control mechanism for high-risk agent actions.
 
+<!-- answer -->
+> **Answer:**
+>
+> - High-risk actions need **two different people** to approve.
+> - The system enforces it (the requester cannot approve).
+> - Both approvals are logged.
+> - Time limits on approvals.
+
 **Q658.** How do you architect audit evidence that satisfies SOC 2 for an AI system?
+
+<!-- answer -->
+> **Answer:**
+>
+> - Access control evidence: SSO, roles, access reviews.
+> - Change management: prompt/model changes reviewed and tested.
+> - Monitoring and incident logs.
+> - Vendor reviews for model providers.
+> - Data protection: encryption, retention.
+> - Collect evidence automatically and keep it ready.
 
 **Q659.** Design a security architecture that supports both innovation speed and control. What do you actually trade?
 
+<!-- answer -->
+> **Answer:** What you trade: some speed and flexibility for safety.
+>
+> - Make safe paths easy: approved tools, templates, self-service.
+> - Light controls for low-risk work; strict controls for high-risk.
+> - Automate checks (policy-as-code) so reviews are fast.
+> - Accept a little risk in experiments (sandboxes, fake data) to move faster.
+
 **Q660.** Whiteboard a complete AI security reference architecture spanning identity, network, data, model, and application layers.
+
+<!-- answer -->
+> **Answer:**
+>
+> - **Identity:** SSO, MFA, per-user delegated tokens, workload identities for services and agents.
+> - **Network:** private endpoints, egress allowlists, segmentation.
+> - **Data:** classification, DLP/PII redaction, encryption, retention, access-aware retrieval.
+> - **Model:** approved models, AI gateway, guardrails, red teaming, provenance checks.
+> - **Application:** injection defenses, output validation, tool permissions, approvals, sandboxing.
+> - **Across all:** logging, monitoring, incident response, and governance.
 
 ---
 
@@ -6202,165 +6811,791 @@ Every question has a simple-English **Answer** right below it. Click a topic to 
 
 **Q661.** What are the cost drivers of an LLM application, ranked?
 
+<!-- answer -->
+> **Answer:** Usually, from biggest to smallest:
+>
+> 1. **Model input tokens** (long prompts, documents, history, tool definitions).
+> 2. **Model output tokens** (often several times more expensive per token).
+> 3. **Number of calls** (agents, retries, multi-step chains).
+> 4. **Choice of model** (big vs. small).
+> 5. **Infrastructure:** vector DB, compute, storage.
+> 6. **People and operations.**
+> 7. **Embeddings, logging, and evaluation.**
+
 **Q662.** Explain the difference between input token cost and output token cost, and why it matters.
+
+<!-- answer -->
+> **Answer:** Output tokens usually cost **several times more** than input tokens (often 4–5×), because generating text is slower and harder than reading it.
+>
+> It matters because: long answers and reasoning are expensive; asking for shorter answers saves more per token; but huge inputs (long contexts) can still dominate total cost because there are so many of them.
 
 **Q663.** What is cost per successful task and why is it better than cost per call?
 
+<!-- answer -->
+> **Answer:** **Cost per successful task** = total cost ÷ number of tasks completed correctly.
+>
+> It's better because a cheap call that fails (needs retries, human fixes, or a second try) is not really cheap. It shows the real cost of getting the job done.
+
 **Q664.** Define unit economics for an AI feature.
+
+<!-- answer -->
+> **Answer:** **Unit economics** = the cost and value **per unit** of the feature — for example per conversation, per document, or per ticket resolved.
+>
+> Compare cost per unit with revenue or savings per unit to see whether the feature makes or loses money as it scales.
 
 **Q665.** What is prompt caching and how does it change cost math?
 
+<!-- answer -->
+> **Answer:** Prompt caching stores the repeated start of your prompts (system prompt, documents). Later requests read that part at a **much lower price** (and faster).
+>
+> Cost math: if 80% of each prompt is a cached prefix, input costs can drop dramatically for repeated use. You pay a little extra to write the cache the first time.
+
 **Q666.** Explain batch processing discounts and their trade-offs.
+
+<!-- answer -->
+> **Answer:** Batch APIs give about **50% off** if you can wait for results (up to 24 hours).
+>
+> Trade-offs: slower results, more complex code (submit, poll, collect), and not usable for live users.
 
 **Q667.** What is provisioned throughput and when does it beat on-demand pricing?
 
+<!-- answer -->
+> **Answer:** **Provisioned throughput** = paying a fixed price for reserved capacity.
+>
+> It beats on-demand when traffic is **high and steady**, so the reserved capacity is mostly used, and when you need guaranteed capacity and stable latency.
+
 **Q668.** Define the cost profile of a vector database.
+
+<!-- answer -->
+> **Answer:** Vector DB costs come from:
+>
+> - **Memory/storage:** number of vectors × dimension size (plus index overhead).
+> - **Compute** for queries (QPS) and indexing.
+> - **Replicas** for availability and speed.
+> - **Writes/updates** and re-indexing.
+>
+> Memory is usually the biggest part for large indexes.
 
 **Q669.** What drives embedding cost, and is it usually significant?
 
+<!-- answer -->
+> **Answer:** Embedding cost depends on how many tokens you embed (documents + queries) and the model price.
+>
+> It's **usually small** compared to LLM generation cost, because embedding models are cheap. It becomes significant when you re-embed huge corpora often (for example full re-indexes).
+
 **Q670.** Explain GPU cost drivers for self-hosted inference.
+
+<!-- answer -->
+> **Answer:**
+>
+> - GPU rental or purchase price (the biggest).
+> - How busy the GPUs are (idle time is waste).
+> - Model size (bigger models need more/better GPUs).
+> - Context length and concurrency (memory needs).
+> - Engineers to run it, power, networking, and storage.
 
 **Q671.** What is GPU utilization and why is 30% utilization a cost problem?
 
+<!-- answer -->
+> **Answer:** **GPU utilization** = how much of the time the GPU is actually doing useful work.
+>
+> At 30%, you pay for 100% of the GPU but use only 30% — so your real cost per request is about 3× higher than it could be. Fix with batching, autoscaling, sharing GPUs, or using an API instead.
+
 **Q672.** Define the cost impact of context window growth in a multi-turn conversation.
+
+<!-- answer -->
+> **Answer:** In a chat, each new turn usually sends the **whole history** again. So turn 20 includes turns 1–19. Cost per turn keeps growing, and total cost grows roughly with the square of the conversation length. Fix with prompt caching, summarizing old turns, and trimming.
 
 **Q673.** What is a semantic cache's expected hit rate and cost benefit?
 
+<!-- answer -->
+> **Answer:** Hit rates vary a lot: often **10–30%** for general assistants, and higher (40%+) for repetitive FAQ-style use cases.
+>
+> Benefit: each hit saves a full model call. Example: 20% hit rate saves ~20% of model cost, minus the cache's own cost and the risk of wrong matches.
+
 **Q674.** Explain how retries multiply cost invisibly.
+
+<!-- answer -->
+> **Answer:** Each retry is another full paid request. Retries happen at many layers (SDK, gateway, app, agent), so one failure can become 5–10 paid calls. Agents may also "retry" by repeating steps. You don't see it unless you track calls per user task. Use retry limits and budgets.
 
 **Q675.** What is the cost impact of an agent loop with no turn limit?
 
+<!-- answer -->
+> **Answer:** With no turn limit, an agent can loop for hundreds of steps, and each step resends a growing context. Cost can grow from cents to many dollars (or thousands of dollars across users) for one task. Always set step limits and cost budgets.
+
 **Q676.** Define showback vs. chargeback.
+
+<!-- answer -->
+> **Answer:**
+>
+> - **Showback:** show each team what they spent, without charging them.
+> - **Chargeback:** actually charge each team from their own budget.
 
 **Q677.** What is a cost anomaly and how would you detect one?
 
+<!-- answer -->
+> **Answer:** A **cost anomaly** is spending that is unusually high compared to the normal pattern (for example 3× normal for this hour).
+>
+> Detect it by comparing actual spend with expected spend (based on time of day and history), alerting on large differences, and also watching cost per request.
+
 **Q678.** Explain the relationship between latency optimization and cost optimization — when do they conflict?
+
+<!-- answer -->
+> **Answer:** Often they help each other: shorter prompts, caching, and smaller models are both cheaper and faster.
+>
+> They conflict when: speed requires paying more (bigger GPUs, provisioned capacity, fast modes, parallel calls), or cost savings add delay (batch APIs, queues, cheaper slower models).
 
 **Q679.** What is the cost of an evaluation suite and how do you keep it sustainable?
 
+<!-- answer -->
+> **Answer:** Cost = number of test cases × model calls per case × price, plus judge model costs and human review.
+>
+> Keep it sustainable: small smoke tests on every change, full suites less often, cheaper judge models, caching results for unchanged parts, and batch APIs.
+
 **Q680.** Define the total cost of ownership components for an enterprise AI platform.
+
+<!-- answer -->
+> **Answer:** TCO includes:
+>
+> - Model usage (tokens).
+> - Infrastructure (compute, vector DB, storage, networking).
+> - Software licenses and tools.
+> - People (platform, AI, data, security engineers).
+> - Data preparation and labeling.
+> - Evaluation and monitoring.
+> - Security, compliance, and support.
 
 **Q681.** What is the hidden cost of a fine-tuned model?
 
+<!-- answer -->
+> **Answer:** Hidden costs of fine-tuning:
+>
+> - Preparing and labeling training data.
+> - Training runs and experiments.
+> - Hosting the custom model (often higher price or your own GPUs).
+> - Re-training when data changes or the base model is updated.
+> - Testing and maintenance.
+> - Lock-in to a specific base model.
+
 **Q682.** Explain reserved capacity commitments and their risk.
+
+<!-- answer -->
+> **Answer:** Reserved commitments give discounts if you promise to pay for a set amount of capacity or spend.
+>
+> Risk: if usage drops, models change, or you find a cheaper option, you still pay. Commit only to your stable baseline, for short terms.
 
 **Q683.** What is the cost of data egress in a multi-cloud AI architecture?
 
+<!-- answer -->
+> **Answer:** Cloud providers charge to move data out of their network (egress). In multi-cloud setups, moving documents, embeddings, or logs between clouds can add large, often surprising costs. Keep data and compute in the same cloud and region when possible.
+
 **Q684.** Define the cost of human review in a human-in-the-loop system.
 
+<!-- answer -->
+> **Answer:** Human review cost = number of items reviewed × minutes per item × cost per minute.
+>
+> Example: 10,000 items × 2 minutes × $1/minute = $20,000. Reduce it by reviewing only risky or low-confidence items and making review tools fast.
+
 **Q685.** What is the cost of an incident caused by an AI error, and how do you model it?
+
+<!-- answer -->
+> **Answer:** Model it as: probability of the error × impact per error.
+>
+> Impact includes: refunds or fines, staff time to fix, customer churn, legal costs, and reputation damage.
+>
+> Example: 0.5% of 10,000 decisions × $2,000 each = $100,000 per period. Compare this with the cost of prevention controls.
 
 ### 8.2 Intermediate & Scenario (Q686–Q740)
 
 **Q686.** A customer spends $180k/month on inference. Walk through your optimization plan in priority order.
 
+<!-- answer -->
+> **Answer:**
+>
+> 1. **Measure:** break down spend by feature, model, tokens, and calls.
+> 2. **Quick wins:** prompt caching, trimming prompts and context, fixing retries/loops.
+> 3. **Model routing:** cheaper models for simple requests.
+> 4. **Answer caching** for repeated questions.
+> 5. **Batch API** for offline work.
+> 6. **Output limits** and lower effort where possible.
+> 7. **Commitments/negotiation** for remaining steady spend.
+>
+> Check quality after each step.
+
 **Q687.** Design a cost model for an AI feature before it is built.
+
+<!-- answer -->
+> **Answer:**
+>
+> - Estimate users, requests per user per day, and tokens per request (input and output).
+> - Multiply by model prices.
+> - Add infrastructure (vector DB, compute) and tools.
+> - Add people and operations.
+> - Build low/expected/high scenarios.
+> - Calculate cost per unit (per user, per task) and compare with value.
 
 **Q688.** How do you forecast AI spend for a product with unknown adoption?
 
+<!-- answer -->
+> **Answer:**
+>
+> - Use scenarios (low, medium, high adoption).
+> - Start from a pilot's real usage per user.
+> - Model growth curves and update monthly with real data.
+> - Set budgets with alerts and caps.
+> - Add a buffer for surprises.
+
 **Q689.** Design a tiered model routing strategy and quantify its savings.
+
+<!-- answer -->
+> **Answer:**
+>
+> - Tier 1 (small model): simple requests, maybe 60% of traffic.
+> - Tier 2 (medium): normal requests, 30%.
+> - Tier 3 (large): hard requests, 10%.
+>
+> Savings example: if all traffic used the large model at $10 per 1,000 requests, routing could bring it to about 0.6×$1 + 0.3×$4 + 0.1×$10 = **$2.80** — a 72% reduction, if quality holds.
 
 **Q690.** How would you cut a RAG system's cost by 60% without hurting quality?
 
+<!-- answer -->
+> **Answer:**
+>
+> - Retrieve fewer, better chunks (rerank; send 5 instead of 20).
+> - Prompt caching for the system prompt.
+> - Cheaper model for simple questions.
+> - Cache answers for common questions.
+> - Shorter outputs.
+> - Smaller or quantized vectors to cut vector DB cost.
+>
+> Measure quality on the eval set after each change.
+
 **Q691.** Design a prompt optimization program: what do you shorten first?
+
+<!-- answer -->
+> **Answer:** Shorten first (lowest risk to highest):
+>
+> 1. Unused tool definitions.
+> 2. Repeated or outdated instructions.
+> 3. Long examples (shorten or reduce number).
+> 4. Retrieved context (fewer, better chunks).
+> 5. Conversation history (summarize).
+> 6. Output length.
+>
+> Test after each change.
 
 **Q692.** How do you measure whether caching is working, and what confounds the measurement?
 
+<!-- answer -->
+> **Answer:**
+>
+> - Check cache hit metrics from the provider (cached tokens) and your cache logs.
+> - Compare costs with and without caching.
+>
+> Confounders: traffic changes, different request mix, model or price changes, and seasonal patterns — compare similar periods or run an A/B test.
+
 **Q693.** Design a budget enforcement mechanism that doesn't break production.
+
+<!-- answer -->
+> **Answer:**
+>
+> - Soft limits first: alerts at 50%, 80%, 90%.
+> - At 100%: downgrade to cheaper models or slow down, rather than a hard stop for critical features.
+> - Exempt critical paths with approval.
+> - Fast exception process.
+> - Clear messages to teams.
 
 **Q694.** How would you architect per-tenant cost caps with graceful degradation?
 
+<!-- answer -->
+> **Answer:**
+>
+> - Track spend per tenant in real time.
+> - As they near their cap: switch to cheaper models, shorter answers, or caching.
+> - At the cap: limit to essential features or queue requests; notify the tenant to upgrade.
+> - Never cut off silently.
+
 **Q695.** Design a cost dashboard for an executive audience. What are the five metrics?
+
+<!-- answer -->
+> **Answer:** Five metrics:
+>
+> 1. Total AI spend vs. budget.
+> 2. Cost per business unit (per task, per user).
+> 3. Value delivered (savings/revenue) vs. cost (ROI).
+> 4. Spend by team/product.
+> 5. Forecast for the next quarter.
 
 **Q696.** How do you attribute cost to a business outcome rather than a service?
 
+<!-- answer -->
+> **Answer:**
+>
+> - Tag each request with the business process or outcome (for example "claim processed," "ticket resolved").
+> - Link requests to the final outcome (via IDs).
+> - Cost per outcome = total cost of all requests for that outcome.
+
 **Q697.** Design an approach to identify the 5% of users driving 60% of cost.
+
+<!-- answer -->
+> **Answer:**
+>
+> - Aggregate cost per user from request logs.
+> - Sort users by cost; find the top 5%.
+> - Look at what they do (long documents, heavy agents, abuse?).
+> - Decide: optimize their usage, price it, or limit it.
 
 **Q698.** How would you handle a single query that costs $12 to answer?
 
+<!-- answer -->
+> **Answer:**
+>
+> - Find why it costs $12: huge context, many agent steps, expensive model.
+> - Is the answer worth $12? If yes, maybe fine.
+> - If not: limit context, cap steps, use a cheaper model, cache, or require approval for expensive queries.
+
 **Q699.** Design a strategy for reducing output tokens without reducing answer usefulness.
+
+<!-- answer -->
+> **Answer:**
+>
+> - Ask for concise answers in the prompt with a clear format.
+> - Use bullet points instead of long paragraphs.
+> - Remove filler text (repeating the question, long intros).
+> - Set reasonable output limits.
+> - Test that users still find answers helpful.
 
 **Q700.** How do you decide whether to summarize conversation history or truncate it?
 
+<!-- answer -->
+> **Answer:**
+>
+> - **Summarize** when old turns contain important information (decisions, facts).
+> - **Truncate** (drop old turns) when older parts aren't needed (simple Q&A).
+> - Often: keep recent turns, summarize older ones.
+> - Test quality on long conversations.
+
 **Q701.** Design an approach to reduce cost in an agent system making 25 tool calls per task.
+
+<!-- answer -->
+> **Answer:**
+>
+> - Give better, combined tools so fewer calls are needed.
+> - Run independent calls in parallel (saves time, and fewer back-and-forth turns).
+> - Cache tool results.
+> - Use a smaller model for simple steps.
+> - Plan first, then execute.
+> - Trim tool outputs.
 
 **Q702.** How do you evaluate whether a reasoning model's extra cost is justified?
 
+<!-- answer -->
+> **Answer:**
+>
+> - Test on your real tasks with and without reasoning.
+> - Compare accuracy and cost.
+> - Calculate value: does the accuracy gain save more money (fewer errors, less human review) than it costs?
+> - Use reasoning only for tasks where it clearly pays off.
+
 **Q703.** Design a self-hosting business case including staffing and opportunity cost.
+
+<!-- answer -->
+> **Answer:** Include:
+>
+> - GPU costs (24/7, with headroom).
+> - Staff: ML/infra engineers (salaries), on-call.
+> - Setup time and delay to launch.
+> - Ongoing maintenance and upgrades.
+> - **Opportunity cost:** what else those engineers could build.
+>
+> Compare with API costs at expected volume.
 
 **Q704.** At what volume does self-hosting break even? Show your model and assumptions.
 
+<!-- answer -->
+> **Answer:** Break-even volume = monthly self-host cost ÷ API cost per unit of volume.
+>
+> Example assumptions: self-host = $30K GPUs + $40K staff = $70K/month. API = $3 per million tokens (blended). Break-even = 70,000 ÷ 3 ≈ **23 billion tokens/month**. Above that, self-hosting may be cheaper — if quality is equal and GPUs stay well used.
+
 **Q705.** How do you optimize GPU utilization for a bursty workload?
+
+<!-- answer -->
+> **Answer:**
+>
+> - Autoscale GPU nodes with traffic.
+> - Batch requests together on the GPU.
+> - Share GPUs across models or workloads.
+> - Use queues to smooth bursts.
+> - Send extra burst traffic to an API instead of buying more GPUs.
 
 **Q706.** Design a strategy for using spot/preemptible capacity for AI workloads.
 
+<!-- answer -->
+> **Answer:**
+>
+> - Use spot capacity for **interruptible** work: batch inference, embedding jobs, evaluations, training.
+> - Save checkpoints often so interrupted jobs can resume.
+> - Keep live user traffic on regular capacity.
+> - Mix spot and on-demand.
+
 **Q707.** How would you reduce vector DB cost for a 200M-vector index?
+
+<!-- answer -->
+> **Answer:**
+>
+> - Quantize vectors (int8 or binary).
+> - Reduce dimensions (smaller models or Matryoshka truncation).
+> - Remove duplicates and old vectors.
+> - Move rarely used data to cheaper disk-based tiers.
+> - Right-size replicas.
 
 **Q708.** Explain how dimensionality reduction affects cost and quality.
 
+<!-- answer -->
+> **Answer:** Fewer dimensions = smaller vectors, less memory and storage, faster search → lower cost.
+>
+> But too few can lose meaning, lowering search quality. Test recall at different sizes and pick the smallest that keeps quality acceptable.
+
 **Q709.** Design a data lifecycle policy for embeddings and logs.
+
+<!-- answer -->
+> **Answer:**
+>
+> - **Embeddings:** keep while the source document exists; delete with the source; archive cold data to cheaper storage.
+> - **Logs:** detailed logs 30–90 days, then aggregate or delete; audit logs as required by law.
+> - Automatic deletion rules.
 
 **Q710.** How do you reduce the cost of an evaluation suite that runs on every commit?
 
+<!-- answer -->
+> **Answer:**
+>
+> - Run a small smoke test on every commit; the full suite only on merges or nightly.
+> - Only run tests affected by the change.
+> - Cache results for unchanged prompts.
+> - Use cheaper judge models; batch APIs for big runs.
+
 **Q711.** Design a sampling strategy for production evaluation that keeps cost bounded.
+
+<!-- answer -->
+> **Answer:**
+>
+> - Evaluate a fixed small percentage (for example 1%) of traffic.
+> - Increase sampling for high-risk and low-confidence cases; decrease for well-known easy cases.
+> - Set a monthly evaluation budget cap.
 
 **Q712.** How would you handle a 3x cost spike detected at 2am?
 
+<!-- answer -->
+> **Answer:**
+>
+> 1. Check the cost dashboard: which feature, team, or model?
+> 2. Look for loops, retries, abuse, or a recent deploy.
+> 3. Stop the cause (kill switch, rate limit, roll back).
+> 4. Confirm spending returns to normal.
+> 5. Investigate fully in the morning; add alerts or limits.
+
 **Q713.** Design a cost regression test for prompt changes.
+
+<!-- answer -->
+> **Answer:**
+>
+> - In CI, run the eval set and record tokens and cost per test case.
+> - Compare with the baseline.
+> - Fail or warn if cost increases by more than a set percentage (for example 10%).
 
 **Q714.** How do you prevent a well-meaning prompt improvement from doubling spend?
 
+<!-- answer -->
+> **Answer:**
+>
+> - Show token and cost changes in every prompt pull request.
+> - Cost regression tests in CI.
+> - Canary releases with cost monitoring.
+> - Require approval for changes that increase cost a lot.
+
 **Q715.** Design a chargeback model that changes team behavior, not just accounting.
+
+<!-- answer -->
+> **Answer:**
+>
+> - Charge teams for what they use, clearly and quickly (monthly or weekly).
+> - Give them dashboards and tips to save.
+> - Make cheaper options visible (for example cheaper model prices).
+> - Reward savings (let teams keep part of their savings).
 
 **Q716.** How do you handle a business unit that refuses to pay for shared platform costs?
 
+<!-- answer -->
+> **Answer:**
+>
+> - Explain the value they receive (security, tools, savings from shared contracts).
+> - Use a fair, simple allocation (by usage).
+> - Get leadership agreement on the funding model.
+> - Consider funding the base platform centrally and charging only for usage.
+
 **Q717.** Design a negotiation position for an enterprise agreement with a model provider.
+
+<!-- answer -->
+> **Answer:**
+>
+> - Know your current and forecast volume.
+> - Ask for volume discounts, committed-use pricing, and price protection.
+> - Data terms: no training on your data, retention, residency.
+> - SLAs and support levels.
+> - Flexibility: ability to switch models within the agreement, exit terms.
+> - Use competing offers as leverage.
 
 **Q718.** How do you build a cost/benefit case for prompt caching to a skeptical engineering lead?
 
+<!-- answer -->
+> **Answer:**
+>
+> - Show the numbers from your own traffic: how many tokens are repeated per request.
+> - Calculate savings (for example 70% of input tokens cached → X dollars/month).
+> - Point out the latency improvement too.
+> - Show the implementation effort is small.
+> - Run a small experiment to prove it.
+
 **Q719.** Design an approach to model cost for a product with a flat-fee customer contract.
+
+<!-- answer -->
+> **Answer:**
+>
+> - Estimate cost per customer from expected usage.
+> - Set usage limits or "fair use" in the contract.
+> - Monitor per-customer cost and margin.
+> - Optimize heavy users' costs (caching, routing).
+> - Price high enough to cover heavy usage, or add overage fees.
 
 **Q720.** How do you price an AI feature for external customers given variable inference cost?
 
+<!-- answer -->
+> **Answer:**
+>
+> - Measure cost per unit (per task or per 1,000 requests).
+> - Choose a pricing model: per seat with limits, per usage, or tiers.
+> - Add a margin above expected cost.
+> - Include limits or overage fees to protect against heavy users.
+> - Review pricing as model costs change.
+
 **Q721.** Design guardrails against denial-of-wallet on a freemium AI product.
+
+<!-- answer -->
+> **Answer:**
+>
+> - Strict limits on the free tier (requests per day, input size).
+> - Cheaper models for free users.
+> - Require sign-up, verify email or phone.
+> - Bot detection and abuse monitoring.
+> - Global spending caps.
 
 **Q722.** How would you architect for a 10x traffic increase without a 10x cost increase?
 
+<!-- answer -->
+> **Answer:**
+>
+> - Caching (answers and prompts).
+> - Model routing to cheaper models.
+> - Better efficiency per request (shorter prompts).
+> - Volume discounts and committed pricing.
+> - Autoscaling and efficient infrastructure.
+>
+> Cost then grows slower than traffic.
+
 **Q723.** Design a plan to move 40% of traffic from a frontier model to a smaller one, safely.
+
+<!-- answer -->
+> **Answer:**
+>
+> 1. Find request types where the smaller model performs well (eval tests).
+> 2. Route those types to the smaller model.
+> 3. Start with 5% of that traffic; compare quality and feedback.
+> 4. Increase step by step to 40%.
+> 5. Automatic rollback if quality drops.
 
 **Q724.** How do you quantify the cost of quality regressions when downgrading models?
 
+<!-- answer -->
+> **Answer:**
+>
+> - Measure quality drop on evals (for example 3% more wrong answers).
+> - Estimate the cost of each wrong answer (rework, support tickets, lost customers).
+> - Compare the cost of extra errors with the savings from the cheaper model.
+
 **Q725.** `[AWS]` Design a cost optimization plan for a Bedrock-heavy architecture.
+
+<!-- answer -->
+> **Answer:**
+>
+> - Prompt caching on Bedrock models.
+> - Batch inference for offline jobs.
+> - Provisioned throughput only for steady baseline.
+> - Route to cheaper models for simple tasks.
+> - Monitor costs with tags, Cost Explorer, and CloudWatch.
+> - Reduce token usage.
 
 **Q726.** `[MSFT]` Design quota and PTU management for Azure OpenAI across 15 teams.
 
+<!-- answer -->
+> **Answer:**
+>
+> - Share PTUs across teams via a gateway (for example API Management).
+> - Give each team a guaranteed share and allow borrowing unused capacity.
+> - Pay-as-you-go deployments handle overflow.
+> - Per-team rate limits and usage tracking.
+> - Review allocation monthly.
+
 **Q727.** `[GOOG]` Design cost controls for a Vertex AI deployment with committed use discounts.
+
+<!-- answer -->
+> **Answer:**
+>
+> - Commit only to steady baseline usage.
+> - Budgets and alerts in Cloud Billing.
+> - Quotas per project.
+> - Labels for cost attribution.
+> - Batch prediction for offline work.
+> - Regular review of usage vs. commitments.
 
 **Q728.** `[SFDC]` How would you model the cost of AI features consumed inside a Salesforce org?
 
+<!-- answer -->
+> **Answer:**
+>
+> - Count AI usage per user or per feature (for example per generated email or summary).
+> - Include Salesforce AI credits or license costs and any external model costs.
+> - Map usage to business value (time saved per seller).
+> - Report cost per user per month.
+
 **Q729.** `[ANTH]` A customer's spend is dominated by repeated long system prompts. Diagnose and fix.
+
+<!-- answer -->
+> **Answer:**
+>
+> - Check: is the same long system prompt sent every time? Is prompt caching enabled?
+> - Fix: turn on prompt caching with the system prompt as a stable prefix; remove anything that changes in that prefix (dates, IDs); shorten the prompt if possible.
+> - Verify with cache-read token counts.
 
 **Q730.** `[OAI]` Design usage-based pricing for an AI SaaS product that protects margin.
 
+<!-- answer -->
+> **Answer:**
+>
+> - Charge per usage unit (for example per task or credit) with a margin above cost.
+> - Include monthly minimums or plans with credits.
+> - Overage pricing for heavy use.
+> - Different prices for different model tiers.
+> - Monitor margins per customer.
+
 **Q731.** Design an approach for cost-aware model selection at request time.
+
+<!-- answer -->
+> **Answer:**
+>
+> - Estimate the difficulty of each request.
+> - Know the cost and quality of each model.
+> - Pick the cheapest model expected to meet the quality bar.
+> - Escalate to a better model if the result fails checks.
+> - Consider the remaining budget for the user/tenant.
 
 **Q732.** How do you handle the cost of maintaining three model providers for redundancy?
 
+<!-- answer -->
+> **Answer:**
+>
+> - Keep a **primary** provider for most traffic and a **backup** with light traffic.
+> - Shared gateway and prompt templates reduce maintenance.
+> - Automate testing on all providers.
+> - Decide if three is really needed — two may be enough.
+
 **Q733.** Design a plan to reduce total AI TCO by 30% over 12 months across an enterprise.
+
+<!-- answer -->
+> **Answer:**
+>
+> - **Quarter 1:** measure and set baselines; quick wins (caching, prompt trimming).
+> - **Quarter 2:** model routing, consolidate duplicate tools/platforms.
+> - **Quarter 3:** negotiate contracts, commitments for baseline.
+> - **Quarter 4:** infrastructure optimization, chargeback, retire unused projects.
+>
+> Track savings monthly.
 
 **Q734.** How do you decide when to stop optimizing cost?
 
+<!-- answer -->
+> **Answer:** Stop when:
+>
+> - The next savings are small compared to the engineering effort.
+> - Further cuts would hurt quality or speed.
+> - Cost is well within budget and margins are healthy.
+>
+> Then monitor and revisit when usage or prices change.
+
 **Q735.** Present the cost story to a CFO who thinks AI is a science project.
+
+<!-- answer -->
+> **Answer:**
+>
+> - Focus on business results: "This AI saves $X per month in support costs" or "makes Y more revenue."
+> - Show cost vs. value with real numbers.
+> - Show cost controls (budgets, monitoring).
+> - Show a clear plan with milestones.
+> - Compare with the cost of not doing it (competitors).
 
 **Q736.** Design an approach to prove ROI for an AI platform investment.
 
+<!-- answer -->
+> **Answer:**
+>
+> - Set baseline metrics before launch (time, cost, errors).
+> - Measure after launch.
+> - Calculate savings and new revenue.
+> - Subtract the full platform cost.
+> - ROI = (benefits − costs) ÷ costs.
+> - Report regularly.
+
 **Q737.** How do you model the cost of an AI system that replaces 20 FTEs of manual work?
+
+<!-- answer -->
+> **Answer:**
+>
+> - **Before:** 20 FTEs × fully loaded cost (for example $80K) = $1.6M/year.
+> - **After:** AI costs (models, platform) + remaining staff (review, exceptions, maybe 5 FTEs) + build and maintenance.
+> - Savings = before − after.
+> - Include transition costs and risks (error rates).
 
 **Q738.** Design cost observability that ties a trace to a dollar amount.
 
+<!-- answer -->
+> **Answer:**
+>
+> - Each trace has spans for model calls and tool calls.
+> - Each span records tokens and model; a function calculates cost.
+> - Sum costs per trace.
+> - Store the dollar amount in the trace and in cost reports.
+
 **Q739.** How do you handle a provider price increase mid-contract?
 
+<!-- answer -->
+> **Answer:**
+>
+> - Check the contract terms (price protection?).
+> - Calculate the impact.
+> - Short term: optimize usage (caching, routing).
+> - Negotiate with the provider.
+> - Evaluate alternative providers (easier thanks to the gateway).
+
 **Q740.** Whiteboard an end-to-end FinOps architecture for enterprise AI: metering, attribution, budgeting, and optimization.
+
+<!-- answer -->
+> **Answer:**
+>
+> - **Metering:** the AI gateway records tokens, model, and cost for every request.
+> - **Attribution:** tags for team, feature, tenant, user; cloud resource tags.
+> - **Budgeting:** budgets per team/feature with alerts and caps.
+> - **Optimization:** dashboards, anomaly detection, recommendations (caching, routing), regular reviews.
+> - **Reporting:** showback/chargeback to finance; ROI tracking.
 
 ---
 
@@ -6374,165 +7609,807 @@ Every question has a simple-English **Answer** right below it. Click a topic to 
 
 **Q741.** Compare the AI service stacks of AWS, Azure, and Google Cloud at the architecture level.
 
+<!-- answer -->
+> **Answer:** All three offer similar layers, with different names:
+>
+> - **Models:** AWS Bedrock; Azure OpenAI / AI Foundry; Google Vertex AI (Gemini + Model Garden).
+> - **Search/RAG:** Amazon OpenSearch, Kendra, Bedrock Knowledge Bases; Azure AI Search; Vertex AI Search.
+> - **ML platform:** SageMaker; Azure Machine Learning; Vertex AI.
+> - **Agents:** Bedrock Agents; Azure AI Agent Service; Vertex Agent Builder.
+> - **Identity:** IAM; Entra ID; Google IAM.
+>
+> Differences: which models are available, how they integrate with each company's ecosystem (Microsoft 365, Google Workspace, AWS services), regions, and pricing.
+
 **Q742.** What is a landing zone and what does an AI landing zone add?
+
+<!-- answer -->
+> **Answer:** A **landing zone** is a pre-built, secure cloud foundation: account structure, networking, identity, security rules, and logging.
+>
+> An **AI landing zone** adds: approved AI services and models, private endpoints to them, an AI gateway, data classification rules, GPU quotas, cost tracking for AI, and AI-specific guardrails.
 
 **Q743.** Explain VPC design considerations for AI workloads.
 
+<!-- answer -->
+> **Answer:**
+>
+> - Put AI workloads in **private subnets**.
+> - Use **private endpoints** to AI and data services.
+> - Control outbound traffic (egress firewall or proxy with allowlists).
+> - Separate subnets for apps, data, and GPU nodes.
+> - Plan enough IP addresses for autoscaling.
+> - Connect to on-prem via VPN or dedicated links.
+
 **Q744.** What is a private endpoint and why do enterprises require it for AI services?
+
+<!-- answer -->
+> **Answer:** A **private endpoint** gives a cloud service (like a model API) a private IP address **inside your network**, so traffic never goes over the public internet.
+>
+> Enterprises require it for security (no public exposure), compliance, and to prevent data leaving through unapproved paths.
 
 **Q745.** Define region, availability zone, and their relevance to AI availability design.
 
+<!-- answer -->
+> **Answer:**
+>
+> - **Region:** a geographic area with cloud data centers (for example "EU West").
+> - **Availability zone (AZ):** separate data centers inside a region, with independent power and networking.
+>
+> For AI availability: run across multiple AZs to survive a data center failure, and across regions to survive a regional outage (also check model availability per region).
+
 **Q746.** What is data residency and how does it constrain model choice?
+
+<!-- answer -->
+> **Answer:** **Data residency** means data must stay in a specific country or region by law or contract.
+>
+> It limits model choice because you can only use models offered in that region (with processing staying there). Some newer models may not be available in every region yet.
 
 **Q747.** Explain the shared responsibility model as applied to managed AI services.
 
+<!-- answer -->
+> **Answer:**
+>
+> - **Provider is responsible for:** the security of the cloud — data centers, hardware, the managed model service, its infrastructure.
+> - **You are responsible for:** security **in** the cloud — who has access, what data you send, your prompts, your app's security, configuration, logging, and how you use outputs.
+
 **Q748.** What is an identity federation and why does it matter for multi-cloud AI?
+
+<!-- answer -->
+> **Answer:** **Identity federation** lets one identity system (for example Entra ID or Okta) be trusted by other systems, so users and services log in once and use the same identity everywhere.
+>
+> For multi-cloud AI: one set of identities and permissions across AWS, Azure, and Google — easier security and consistent audit trails, without separate accounts in each cloud.
 
 **Q749.** Define autoscaling for inference workloads and why it's harder than for web workloads.
 
+<!-- answer -->
+> **Answer:** Autoscaling adds or removes servers based on load.
+>
+> For inference it is harder because: GPUs are expensive and sometimes scarce; loading models takes a long time (slow cold starts); request durations vary a lot; and CPU usage is not a good signal — you need metrics like queue length or GPU usage.
+
 **Q750.** What is cold start and how does it affect AI serving?
+
+<!-- answer -->
+> **Answer:** **Cold start** is the delay when a new server or container must start before it can handle requests — for AI, loading a large model into GPU memory can take minutes.
+>
+> Effect: slow responses during traffic spikes. Fix with warm spare capacity, faster model loading, and predictive scaling.
 
 **Q751.** Explain GPU instance families and how you choose among them.
 
+<!-- answer -->
+> **Answer:** GPU instance families differ by GPU type (memory size and speed), number of GPUs, and price.
+>
+> Choose by: model size (does it fit in GPU memory?), needed speed (latency), throughput, availability in your region, and cost. Smaller models can use cheaper GPUs; very large models need high-memory GPUs or several GPUs.
+
 **Q752.** What is a Kubernetes node pool and how do you design one for GPUs?
+
+<!-- answer -->
+> **Answer:** A **node pool** is a group of machines in a Kubernetes cluster with the same type.
+>
+> For GPUs: a separate GPU node pool with taints (so only GPU workloads run there), labels for GPU type, autoscaling (scale to zero if possible), and the GPU drivers/device plugin installed.
 
 **Q753.** Define model serving vs. model hosting.
 
+<!-- answer -->
+> **Answer:**
+>
+> - **Model hosting:** keeping the model files stored and loaded on infrastructure.
+> - **Model serving:** the software that handles live requests to the model — batching, queuing, streaming, scaling, and APIs (for example vLLM, TGI).
+>
+> Hosting is "where it lives"; serving is "how it answers requests."
+
 **Q754.** What is an inference endpoint and what does it encapsulate?
+
+<!-- answer -->
+> **Answer:** An **inference endpoint** is an API URL that runs a model. It wraps: the model version, the hardware it runs on, scaling settings, authentication, networking, and monitoring. Apps just call the endpoint.
 
 **Q755.** Explain blue/green vs. canary deployment for models.
 
+<!-- answer -->
+> **Answer:**
+>
+> - **Blue/green:** run the new model version (green) next to the old (blue), then switch all traffic at once (and back if needed).
+> - **Canary:** send a small share of traffic to the new version first, watch metrics, then increase step by step.
+>
+> Canary is safer for AI because quality problems may only appear with real traffic.
+
 **Q756.** What is infrastructure as code's role in AI platforms?
+
+<!-- answer -->
+> **Answer:** **Infrastructure as code (IaC)** — Terraform, Bicep, CloudFormation — defines cloud resources in files.
+>
+> For AI platforms: repeatable environments, consistent security settings, quick setup for new teams, review of changes, drift detection, and disaster recovery.
 
 **Q757.** Define a service mesh and whether AI workloads need one.
 
+<!-- answer -->
+> **Answer:** A **service mesh** (Istio, Linkerd) manages service-to-service traffic: mTLS encryption, retries, timeouts, and observability.
+>
+> AI workloads don't always need one. It helps in large microservice platforms with strict security needs; for small systems it adds complexity.
+
 **Q758.** What is an object store's role in an AI architecture?
+
+<!-- answer -->
+> **Answer:** **Object storage** (S3, Blob, GCS) stores large files cheaply: raw documents, processed data, model weights, embeddings exports, logs, and evaluation datasets. It is the main "data lake" storage behind AI systems.
 
 **Q759.** Explain data lake vs. data warehouse vs. lakehouse in an AI context.
 
+<!-- answer -->
+> **Answer:**
+>
+> - **Data lake:** stores all raw data in any format, cheaply. Good for documents and model training data.
+> - **Data warehouse:** stores clean, structured data for fast SQL analytics.
+> - **Lakehouse:** combines both — lake storage with warehouse-like tables and SQL (Databricks, Fabric, Iceberg).
+>
+> For AI: the lake holds documents for RAG; the warehouse/lakehouse provides structured facts and metrics.
+
 **Q760.** What is a managed vector search service vs. self-hosted, at an infrastructure level?
+
+<!-- answer -->
+> **Answer:**
+>
+> - **Managed:** the provider runs servers, scaling, backups, and upgrades. Faster to start, less ops work, more cost per unit, less control.
+> - **Self-hosted:** you run it on your own VMs or Kubernetes. More control and maybe lower cost at scale, but you handle scaling, backups, upgrades, and on-call.
 
 **Q761.** Define multi-cloud vs. hybrid cloud and which one AI customers actually mean.
 
+<!-- answer -->
+> **Answer:**
+>
+> - **Multi-cloud:** using more than one public cloud (AWS + Azure).
+> - **Hybrid cloud:** combining on-premises infrastructure with public cloud.
+>
+> AI customers usually mean **hybrid** (sensitive data on-prem, models in the cloud) or "use a model from a different cloud than our main one," rather than running everything everywhere.
+
 **Q762.** What is edge inference and when is it necessary?
+
+<!-- answer -->
+> **Answer:** **Edge inference** runs AI models on or near the device (phones, factory machines, stores) instead of in the cloud.
+>
+> Needed when: very low latency is required, connectivity is poor or missing, data must stay on-site for privacy, or sending data to the cloud is too costly.
 
 **Q763.** Explain the network cost implications of cross-region AI traffic.
 
+<!-- answer -->
+> **Answer:** Moving data between regions costs money (data transfer fees) and adds latency. For AI, sending large prompts, documents, or embeddings across regions repeatedly can be costly. Keep data, retrieval, and inference in the same region when possible.
+
 **Q764.** What is a quota and how does it differ from a rate limit in cloud AI services?
 
+<!-- answer -->
+> **Answer:**
+>
+> - **Quota:** the maximum capacity you are allowed (for example total tokens per minute for your account, or number of GPUs). Set by the provider; can be raised on request.
+> - **Rate limit:** the speed limit that is enforced on requests over time.
+>
+> Quota is your allowance; rate limiting is how it is enforced moment to moment.
+
 **Q765.** Define a well-architected review and its AI-specific dimensions.
+
+<!-- answer -->
+> **Answer:** A **well-architected review** checks a system against best practices: security, reliability, performance, cost, operations, and sustainability.
+>
+> AI-specific dimensions: model choice and evaluation, data governance and privacy, responsible AI (bias, safety), prompt and model versioning, guardrails, and AI cost management.
 
 ### 9.2 Intermediate & Scenario (Q766–Q820)
 
 **Q766.** `[AWS]` Design a production AI architecture on AWS: name every service and justify it.
 
+<!-- answer -->
+> **Answer:**
+>
+> - **Route 53 + CloudFront + WAF:** DNS, edge caching, and attack protection.
+> - **API Gateway + Cognito/IAM Identity Center:** front door and authentication.
+> - **ECS/EKS or Lambda:** run the app and orchestration.
+> - **Bedrock:** models (chat and embeddings) with Guardrails.
+> - **OpenSearch:** hybrid vector + keyword search.
+> - **S3 + Textract:** document storage and extraction.
+> - **SQS/Step Functions:** ingestion queues and workflows.
+> - **DynamoDB:** sessions and state.
+> - **KMS, Secrets Manager:** encryption and secrets.
+> - **VPC endpoints:** private access.
+> - **CloudWatch, X-Ray, CloudTrail:** monitoring and audit.
+
 **Q767.** `[MSFT]` Design a production AI architecture on Azure with Entra, AI Foundry, and AI Search.
+
+<!-- answer -->
+> **Answer:**
+>
+> - **Entra ID:** SSO, groups, conditional access, managed identities.
+> - **Azure AI Foundry:** model deployments (OpenAI and other models), evaluations, agents.
+> - **Azure AI Search:** hybrid search with security filters.
+> - **App Service / Container Apps / AKS:** application hosting.
+> - **API Management:** AI gateway (quotas, routing).
+> - **Blob Storage, Functions:** documents and ingestion.
+> - **Key Vault, Private Endpoints, Purview, Defender:** security and governance.
+> - **Azure Monitor / Application Insights:** monitoring.
 
 **Q768.** `[GOOG]` Design a production AI architecture on Google Cloud with Vertex AI and GKE.
 
+<!-- answer -->
+> **Answer:**
+>
+> - **Vertex AI:** models (Gemini and others), embeddings, Vector Search or Vertex AI Search, evaluation.
+> - **GKE:** hosting apps, orchestration, and any self-hosted models (GPU node pools).
+> - **Cloud Storage + Document AI:** documents and parsing.
+> - **Pub/Sub + Dataflow:** ingestion pipelines.
+> - **Cloud SQL/AlloyDB/Firestore:** app data and sessions.
+> - **IAM, Workload Identity, VPC Service Controls, Secret Manager:** security.
+> - **Cloud Logging/Monitoring:** operations.
+
 **Q769.** Design a multi-cloud AI architecture and then argue why the customer probably shouldn't do it.
+
+<!-- answer -->
+> **Answer:** **Design:** an AI gateway that routes to models on two clouds, data in the primary cloud, identity federated across both, and IaC for both.
+>
+> **Why they probably shouldn't:** double the skills, tools, security work, and monitoring; data transfer costs; harder troubleshooting. Most benefits (resilience, model choice) can be achieved more cheaply with multi-region in one cloud plus API access to other models.
 
 **Q770.** Design an AI architecture that must run identically on-premises and in the cloud.
 
+<!-- answer -->
+> **Answer:**
+>
+> - Package everything in **containers** on **Kubernetes** (same platform on-prem and cloud).
+> - Use open-weight models served with the same serving software (vLLM).
+> - Use portable components (Postgres/pgvector or OpenSearch, Kafka).
+> - Same IaC/Helm charts with environment-specific config.
+> - Same CI/CD pipeline deploying to both.
+
 **Q771.** How do you architect for data residency across EU, US, and APAC with one codebase?
+
+<!-- answer -->
+> **Answer:**
+>
+> - One codebase deployed to separate **regional stacks** (EU, US, APAC).
+> - Region config: which models, endpoints, and storage to use.
+> - Users are routed to their home region; data never leaves it.
+> - Logs and backups stay in-region.
+> - Shared CI/CD deploys to all regions.
 
 **Q772.** Design an autoscaling strategy for an inference service with 20:1 peak-to-trough traffic.
 
+<!-- answer -->
+> **Answer:**
+>
+> - Scale on queue length or concurrent requests, not CPU.
+> - Keep a minimum warm capacity for the low point; scale up fast at peaks.
+> - Pre-scale before known peaks (time-based).
+> - Use queues to smooth bursts.
+> - For self-hosted models, use API overflow for extreme peaks.
+
 **Q773.** How do you handle GPU scarcity in capacity planning?
+
+<!-- answer -->
+> **Answer:**
+>
+> - Reserve capacity ahead (commitments) for the baseline.
+> - Use multiple regions and GPU types.
+> - Use smaller or quantized models that fit cheaper GPUs.
+> - Use model APIs for overflow.
+> - Plan months ahead and track lead times.
 
 **Q774.** Design a disaster recovery plan with RTO of 1 hour and RPO of 5 minutes for an AI platform.
 
+<!-- answer -->
+> **Answer:**
+>
+> - **RPO 5 minutes:** continuous replication of databases and vector index changes to a second region (or replicated managed services); state stored in replicated stores.
+> - **RTO 1 hour:** warm standby in the second region (infrastructure deployed by IaC, scaled down), automated failover scripts, DNS failover.
+> - Second-region model access (same provider in another region, or a backup provider).
+> - Test failover regularly.
+
 **Q775.** How do you architect cross-region failover when the model provider's regions differ from yours?
+
+<!-- answer -->
+> **Answer:**
+>
+> - Map your regions to the provider's available regions.
+> - Allow cross-region calls only where residency rules allow.
+> - Use a backup provider available in your regions.
+> - Configure the gateway to fail over to the nearest allowed provider region.
+> - Test latency and quality of the fallback.
 
 **Q776.** Design a Kubernetes architecture for hosting open-weight models with GPU sharing.
 
+<!-- answer -->
+> **Answer:**
+>
+> - GPU node pools with labels per GPU type.
+> - Serve models with vLLM/TGI in pods.
+> - Share GPUs: MIG partitions or time-slicing for small models; multiple models per GPU where memory allows.
+> - Autoscaling (KEDA on queue depth) and cluster autoscaler.
+> - Model weights cached on nodes for fast starts.
+
 **Q777.** How would you architect a hybrid solution where embeddings are generated on-prem and stored in cloud?
+
+<!-- answer -->
+> **Answer:**
+>
+> - Run the embedding model on-prem (open-weight model on local GPUs).
+> - Only vectors and minimal metadata go to the cloud vector store over a private link.
+> - Keep the original text on-prem if required (cloud stores IDs only); fetch text on-prem at answer time.
+> - Note: vectors can still leak information, so protect them.
 
 **Q778.** Design the network architecture for zero public internet egress to a model provider.
 
+<!-- answer -->
+> **Answer:**
+>
+> - Workloads in private subnets with no internet gateway.
+> - Use the model through a cloud service with **private endpoints** (PrivateLink).
+> - Private DNS so the model endpoint resolves to private IPs.
+> - Firewall/NACLs block all other outbound traffic.
+> - Verify with network tests and logs.
+
 **Q779.** How do you handle latency for global users when the model is served from two regions?
+
+<!-- answer -->
+> **Answer:**
+>
+> - Route users to the nearest of the two regions (latency-based DNS).
+> - Stream responses so users see text quickly.
+> - Keep retrieval data replicated in both regions.
+> - Use edge caching for static content and cached answers.
+> - Accept some extra latency for far-away users or add a third region if needed.
 
 **Q780.** Design a caching and CDN strategy for AI-generated content.
 
+<!-- answer -->
+> **Answer:**
+>
+> - Cache AI-generated static content (images, reports, public summaries) on a CDN with cache headers.
+> - Do not cache personalized content on shared CDN caches.
+> - Use cache keys with version IDs; invalidate when content changes.
+> - Pre-generate popular content.
+
 **Q781.** How would you architect a system that must survive a full region outage?
+
+<!-- answer -->
+> **Answer:**
+>
+> - Deploy in at least two regions (active-active or warm standby).
+> - Replicate data (databases, vector indexes, object storage).
+> - Model access available in both regions.
+> - Global load balancing with health checks.
+> - Practice region failover.
 
 **Q782.** Design the infrastructure for a nightly batch job processing 40M documents.
 
+<!-- answer -->
+> **Answer:**
+>
+> - Split 40M documents into many partitions.
+> - Run a distributed job (Spark, Dataflow, AWS Batch, or Kubernetes jobs).
+> - Use spot instances with checkpointing for cost.
+> - Use batch APIs for model calls.
+> - Track progress and retry failures.
+> - Write results to object storage and load them into the index.
+
 **Q783.** How do you architect storage tiering for a document corpus with 200TB of cold data?
+
+<!-- answer -->
+> **Answer:**
+>
+> - Hot data (recent and popular) on fast storage and indexed.
+> - Warm data on standard storage.
+> - Cold data (200TB) on archive storage classes (cheap); keep only metadata indexed.
+> - Restore and index cold data on demand.
+> - Lifecycle rules move data automatically.
 
 **Q784.** Design an IaC structure for an AI platform used by 20 teams.
 
+<!-- answer -->
+> **Answer:**
+>
+> - **Modules:** reusable building blocks (network, GPU cluster, AI endpoint, vector DB, gateway access).
+> - **Platform layer:** shared services managed by the platform team.
+> - **Team layer:** each team's environment uses the modules with its own settings.
+> - Separate state per team and environment.
+> - CI/CD with policy checks for every change.
+
 **Q785.** How do you handle environment parity when the model API has no test environment?
+
+<!-- answer -->
+> **Answer:**
+>
+> - Use the real provider in all environments, but with separate API keys, quotas, and budgets.
+> - Use mocks for unit tests and recorded responses for integration tests.
+> - Keep model versions the same across stage and prod.
+> - Small, controlled real-API tests in staging.
 
 **Q786.** Design the CI/CD pipeline for an AI application including evaluation gates.
 
+<!-- answer -->
+> **Answer:**
+>
+> 1. Build and unit tests.
+> 2. Security scans.
+> 3. **Evaluation gate:** run the eval suite; block if quality drops.
+> 4. Deploy to staging; integration and load tests.
+> 5. Approval.
+> 6. Canary in production with quality and error monitoring.
+> 7. Full rollout; automatic rollback on problems.
+
 **Q787.** How do you architect secrets distribution across environments and clouds?
+
+<!-- answer -->
+> **Answer:**
+>
+> - Store secrets in each cloud's secret manager (or a central vault like HashiCorp Vault).
+> - Services access them with workload identity (no keys in code).
+> - Separate secrets per environment.
+> - Automatic rotation.
+> - Audit access.
 
 **Q788.** Design a strategy for migrating an AI workload from one cloud to another.
 
+<!-- answer -->
+> **Answer:**
+>
+> 1. Inventory components and dependencies.
+> 2. Choose equivalent services (or portable ones like Kubernetes).
+> 3. Rebuild infrastructure with IaC in the new cloud.
+> 4. Migrate data (and re-embed if models change).
+> 5. Run both in parallel; compare results.
+> 6. Switch traffic gradually; then shut down the old cloud.
+
 **Q789.** How do you handle a cloud provider's AI service being deprecated?
+
+<!-- answer -->
+> **Answer:**
+>
+> - Track deprecation notices.
+> - Find all workloads using it.
+> - Pick a replacement (another service or portable option).
+> - Test, migrate, and validate before the end date.
+> - Use abstraction layers to make future moves easier.
 
 **Q790.** Design an architecture where compliance requires all inference logs to remain in-country.
 
+<!-- answer -->
+> **Answer:**
+>
+> - Run logging and monitoring tools inside that country (regional deployments).
+> - Configure log routing so nothing leaves the region.
+> - Use providers with in-country processing.
+> - Audit log destinations regularly.
+
 **Q791.** How do you architect for FedRAMP or sovereign cloud requirements?
+
+<!-- answer -->
+> **Answer:**
+>
+> - Use the provider's government or sovereign cloud regions (for example AWS GovCloud, Azure Government).
+> - Use only AI services authorized in those environments.
+> - Strict identity, encryption, and logging controls.
+> - Document controls for authorization (FedRAMP).
+> - Plan for limited model availability.
 
 **Q792.** Design a strategy for GPU cost efficiency using mixed instance types.
 
+<!-- answer -->
+> **Answer:**
+>
+> - Use the right GPU for each job: big GPUs for large models, cheaper GPUs for small models.
+> - Spot GPUs for batch work.
+> - Mix reserved (baseline) and on-demand (spikes).
+> - Measure cost per request per GPU type and choose the best.
+
 **Q793.** How would you architect model weight distribution to 50 edge locations?
+
+<!-- answer -->
+> **Answer:**
+>
+> - Store model weights in a central registry with versions and checksums.
+> - Distribute through a CDN or regional caches to edge sites.
+> - Edge devices download updates during quiet times and verify signatures.
+> - Roll out in stages; keep the previous version for rollback.
 
 **Q794.** Design an approach to keep 12 self-hosted model deployments patched and consistent.
 
+<!-- answer -->
+> **Answer:**
+>
+> - All deployments defined in IaC/Helm with the same base image.
+> - Automated patching pipeline: update base images, test, roll out.
+> - Central inventory of versions.
+> - Drift detection and alerts.
+> - Scheduled maintenance windows.
+
 **Q795.** How do you monitor infrastructure health in a way that correlates with AI quality?
+
+<!-- answer -->
+> **Answer:**
+>
+> - Track infrastructure metrics (GPU usage, latency, errors) alongside quality metrics (eval scores, user feedback).
+> - Show them on the same dashboard with the same time axis.
+> - Alert when infrastructure changes line up with quality drops (for example timeouts cause fallback models).
 
 **Q796.** Design a load testing strategy for an LLM-backed service.
 
+<!-- answer -->
+> **Answer:**
+>
+> - Use realistic prompts (real lengths and mix).
+> - Simulate real traffic patterns (ramp up, peaks).
+> - Measure TTFT, total latency, error rates, and throughput.
+> - Watch rate limits and costs (use a budget).
+> - Find the breaking point; test autoscaling.
+
 **Q797.** How do you determine capacity requirements before launch with no production data?
+
+<!-- answer -->
+> **Answer:**
+>
+> - Estimate users, requests per user, and tokens per request (from similar systems or the pilot).
+> - Add a safety margin (2–3×).
+> - Load test to measure capacity per server.
+> - Plan for fast scaling and set provider quotas in advance.
 
 **Q798.** Design a queue-based architecture that smooths bursty inference demand.
 
+<!-- answer -->
+> **Answer:**
+>
+> - Requests go into a queue.
+> - Worker pool processes at the model's safe rate.
+> - Autoscale workers on queue depth.
+> - Priorities for interactive vs. background.
+> - Return a job ID for long jobs.
+
 **Q799.** How do you handle a workload where 5% of requests need 10x the compute?
+
+<!-- answer -->
+> **Answer:**
+>
+> - Detect heavy requests early (large inputs, complex tasks).
+> - Route them to a separate queue and worker pool (or async processing).
+> - Keep normal requests on the fast path so they are not blocked.
+> - Limit heavy requests per user.
 
 **Q800.** Design an architecture for streaming inference over WebSockets at scale.
 
+<!-- answer -->
+> **Answer:**
+>
+> - WebSocket gateways that scale horizontally.
+> - Sticky sessions or a shared session store.
+> - Backend workers stream tokens through a message broker (for example Redis pub/sub) to the right connection.
+> - Heartbeats and reconnects.
+> - Limits per connection.
+
 **Q801.** How do you architect connection pooling for high-concurrency model API access?
+
+<!-- answer -->
+> **Answer:**
+>
+> - Reuse HTTP connections (keep-alive) with a pool per provider.
+> - Limit max connections to stay within rate limits.
+> - Use async clients for high concurrency.
+> - Set timeouts and handle errors.
 
 **Q802.** Design an approach for zero-downtime index migration in a vector database.
 
+<!-- answer -->
+> **Answer:**
+>
+> - Build the new index next to the old one.
+> - Copy or rebuild data; send new writes to both.
+> - Test the new index.
+> - Switch with an alias.
+> - Keep the old one for rollback.
+
 **Q803.** How do you architect backups for a vector store, and what does "restore" actually mean?
+
+<!-- answer -->
+> **Answer:**
+>
+> - Back up: regular snapshots of the vector index plus the source documents and metadata.
+> - "Restore" means either loading the snapshot (fast) or **rebuilding** the index from source documents with the same embedding model (slow but complete).
+> - Test restores regularly.
 
 **Q804.** Design the observability infrastructure: metrics, logs, traces, and evals in one picture.
 
+<!-- answer -->
+> **Answer:**
+>
+> - **Metrics:** request rate, latency, errors, cost, GPU usage.
+> - **Logs:** structured, redacted request logs.
+> - **Traces:** each request's steps (retrieval, model, tools).
+> - **Evals:** quality scores on sampled traffic.
+>
+> All linked by trace ID and shown together in dashboards.
+
 **Q805.** How do you handle clock skew and ordering in a distributed AI pipeline?
+
+<!-- answer -->
+> **Answer:**
+>
+> - Do not rely on machine clocks for ordering.
+> - Use sequence numbers or version numbers from the source.
+> - Use one partition per entity to keep order.
+> - Synchronize clocks (NTP) anyway, for logs.
 
 **Q806.** Design a multi-tenant serving architecture with noisy-neighbor protection.
 
+<!-- answer -->
+> **Answer:**
+>
+> - Per-tenant rate limits and quotas.
+> - Separate queues per tenant; fair scheduling.
+> - Dedicated resources for large tenants.
+> - Monitor per-tenant usage; throttle heavy tenants.
+
 **Q807.** How would you architect for a customer that requires their own dedicated infrastructure?
+
+<!-- answer -->
+> **Answer:**
+>
+> - Separate account/subscription or cluster per customer.
+> - Same IaC templates, deployed per customer.
+> - Dedicated databases and encryption keys.
+> - Central management for updates and monitoring.
+> - Price it to cover the extra cost.
 
 **Q808.** Design the infrastructure cost model for a dedicated-tenancy offering.
 
+<!-- answer -->
+> **Answer:** Per tenant monthly cost:
+>
+> - Compute and GPUs (always on, sized for their peak).
+> - Storage and databases.
+> - Networking.
+> - Model usage.
+> - Monitoring and support staff time.
+> - A share of platform costs.
+>
+> Add margin; set minimum contract size.
+
 **Q809.** How do you architect a platform where teams can self-serve new AI environments in under an hour?
+
+<!-- answer -->
+> **Answer:**
+>
+> - A self-service portal or CLI.
+> - Pre-approved IaC templates (golden path).
+> - Automatic provisioning with security and networking built in.
+> - Automatic API keys, quotas, and monitoring.
+> - Policy checks run automatically, so no manual approval for standard requests.
 
 **Q810.** Design a policy-as-code approach for AI infrastructure guardrails.
 
+<!-- answer -->
+> **Answer:**
+>
+> - Write rules as code (OPA, Sentinel, Azure Policy, AWS SCPs): for example "only approved regions," "private endpoints required," "GPU instances need cost tags."
+> - Check in CI before deploy and in the cloud at runtime.
+> - Block or alert on violations.
+
 **Q811.** How do you handle drift between IaC and manually changed resources in AI environments?
+
+<!-- answer -->
+> **Answer:**
+>
+> - Detect drift regularly (Terraform plan, GitOps tools).
+> - Alert on differences.
+> - Either bring the change into IaC (if valid) or revert it.
+> - Restrict manual changes in production with permissions.
 
 **Q812.** Design a strategy for testing disaster recovery without impacting production.
 
+<!-- answer -->
+> **Answer:**
+>
+> - Test in a production-like staging environment.
+> - Use game days with planned, limited failover tests.
+> - Fail over a small share of traffic or one non-critical service first.
+> - Restore backups into an isolated environment to test them.
+
 **Q813.** How do you architect for a 30-second maximum cold start on a self-hosted 70B model?
+
+<!-- answer -->
+> **Answer:**
+>
+> - Store weights on fast local NVMe or pre-load them on nodes.
+> - Use fast loading formats (safetensors) and parallel loading.
+> - Keep warm standby pods.
+> - Use smaller/quantized versions to load faster.
+> - Pre-warm before predicted traffic.
 
 **Q814.** Design an approach for serving 40 fine-tuned model variants efficiently.
 
+<!-- answer -->
+> **Answer:**
+>
+> - Use **LoRA adapters**: one base model on GPUs with many small adapters loaded as needed.
+> - Serving frameworks that support multi-LoRA (vLLM).
+> - Route each request to its adapter.
+> - Cache popular adapters in GPU memory.
+
 **Q815.** How would you architect for hardware heterogeneity across GPU generations?
+
+<!-- answer -->
+> **Answer:**
+>
+> - Label nodes by GPU type.
+> - Benchmark each model on each GPU type.
+> - Schedule models to GPUs that fit and perform well.
+> - Use portable serving software.
+> - Different builds (e.g., kernels) per hardware if needed.
 
 **Q816.** Design a data pipeline architecture that feeds both analytics and AI retrieval.
 
+<!-- answer -->
+> **Answer:**
+>
+> - Ingest data once into a lakehouse (raw → cleaned layers).
+> - Analytics reads cleaned tables.
+> - The AI pipeline reads the same cleaned data, chunks and embeds it, and writes to a vector index.
+> - Shared governance, quality checks, and lineage.
+
 **Q817.** How do you handle schema evolution in a lakehouse feeding a RAG system?
+
+<!-- answer -->
+> **Answer:**
+>
+> - Use table formats that support schema evolution (Delta, Iceberg).
+> - Add new columns as optional.
+> - Update the RAG pipeline mapping when schemas change.
+> - Validate schemas in the pipeline and alert on changes.
+> - Re-index affected data if needed.
 
 **Q818.** Design the infrastructure for a real-time AI feature with a 150ms p99 budget.
 
+<!-- answer -->
+> **Answer:**
+>
+> - Use a small, fast model (maybe self-hosted near the app) or precomputed results.
+> - Keep everything in one region and zone; minimize network hops.
+> - Cache aggressively.
+> - Precompute embeddings and features.
+> - Short prompts and very short outputs.
+> - Measure p99 constantly.
+
 **Q819.** Present a cloud strategy recommendation for enterprise AI to a CIO. What are the decision criteria?
 
+<!-- answer -->
+> **Answer:** Decision criteria:
+>
+> - Where data and existing systems already live.
+> - Models and AI services available.
+> - Security, compliance, and residency support.
+> - Skills of the team.
+> - Cost and commercial agreements.
+> - Integration with productivity tools (Microsoft 365, Google Workspace).
+> - Vendor lock-in and exit options.
+
 **Q820.** Whiteboard the complete cloud reference architecture for an enterprise AI platform, including networking, identity, data, serving, and operations.
+
+<!-- answer -->
+> **Answer:**
+>
+> - **Networking:** landing zone, private subnets, private endpoints, egress control, on-prem links.
+> - **Identity:** federated SSO, workload identities, least-privilege roles.
+> - **Data:** object storage, lakehouse, document pipelines, vector search, encryption, classification.
+> - **Serving:** AI gateway, managed model endpoints and/or GPU clusters, orchestration services, caching.
+> - **Operations:** IaC, CI/CD with eval gates, monitoring (metrics, logs, traces, evals), cost management, DR, and governance policies.
 
 ---
 
